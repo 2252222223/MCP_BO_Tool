@@ -316,37 +316,15 @@ async def delete_model(model_id: str) -> Dict[str, Any]:
 
 def test_predict_from_values():
     result = asyncio.run(predict_from_values(
-        model_id="a5ca1233-c6b8-4862-bf9e-5d6d50e3a045",
-        feature_values=[5.1,3.5,1.4,0.2],
+        model_id="12f32936-209d-4c23-9942-0a2efdf1d231",
+        feature_values=[35,80,130,80],
         ))
     print(result)
 
-def test_train_random_forest_regressor():
-    data_source = "D:\机械性能整理.xls"
-    result = asyncio.run(train_random_forest(
-        data_source=data_source,
-        target_dimension=6,
-        optimize_hyperparameters=True,
-        n_trials=50,
-        cv_folds=5,
-        scoring_metric="MAE",
-        validate_data=True,
-    ))
-    print(result)
-def test_train_classification_forest():
-    data_source = "D:\鸢尾花多分类数据集.xlsx"
-    result = asyncio.run(train_classification_forest(
-        data_source=data_source,
-        target_dimension= -1,
-    ))
-    print(result)
 
-def test_gobal_feature_importance():
-    result = asyncio.run(analyze_global_feature_importance(
-        model_id="6d78b7c6-07ad-4e8a-944b-a29544ac679d",
-        analysis_types=["basic", "permutation", "shap"],
-    ))
-    print(result)
+
+
+
 def test_train_gp_model():
     data_source = "/Users/ysl/Documents/Data/SLM.xls"
     result = asyncio.run(train_gp_model(
@@ -356,7 +334,7 @@ def test_train_gp_model():
     print(result)
 
 if __name__ == "__main__":
-    test_train_gp_model()
+    test_predict_from_values()
 
 
     

@@ -631,7 +631,7 @@ class GPWrapper:
         
     def save_model(self, model_path: Union[str, Path], save_metadata: bool = True) -> None:
         """
-        Save the trained GP model.
+        Save the trained GP model using safe parameter-only approach.
         
         Args:
             model_path: Path to save the model
@@ -643,8 +643,93 @@ class GPWrapper:
         model_path = Path(model_path)
         model_path.parent.mkdir(parents=True, exist_ok=True)
         
-        # Save model state dict
-        torch.save(self.model.state_dict(), model_path)
+        # 收集足够的架构信息，无需训练数据就能重建模型
+        architecture_info = {
+            'model_class': type(self.model).__name__,
+            'target_dimension': self.target_dimension,
+            'feature_names': self.feature_names,
+            'target_names': self.target_names,
+            'scaling_method': self.scaling_method,
+            'outcome_transform': self.outcome_transform,
+            'device': str(self.device),
+            'dtype': str(self.dtype),
+        }
+        
+        # 从特征名称推断输入维度
+        if self.feature_names:
+            architecture_info['input_dim'] = len(self.feature_names)
+        
+        # 对于ModelListGP，保存每个子模型的信息
+        if hasattr(self.model, 'models') and self.model.models:
+            architecture_info['is_multi_output'] = True
+            architecture_info['num_models'] = len(self.model.models)
+            architecture_info['sub_models_info'] = []
+            
+            for i, sub_model in enumerate(self.model.models):
+                sub_info = {
+                    'index': i,
+                    'model_class': type(sub_model).__name__,
+                    'likelihood_class': type(sub_model.likelihood).__name__ if hasattr(sub_model, 'likelihood') else None
+                }
+                if hasattr(sub_model, 'train_inputs') and sub_model.train_inputs:
+                    sub_info['input_dim'] = sub_model.train_inputs[0].shape[1]
+                architecture_info['sub_models_info'].append(sub_info)
+        else:
+            architecture_info['is_multi_output'] = False
+            # 单一模型的似然函数信息
+            if hasattr(self.model, 'likelihood'):
+                architecture_info['likelihood_class'] = type(self.model.likelihood).__name__
+        
+        # 保存核函数信息
+        if hasattr(self.model, 'covar_module'):
+            architecture_info['covar_module_class'] = type(self.model.covar_module).__name__
+        
+        # 安全的保存方式：只保存参数和架构信息
+        save_data = {
+            'model_state_dict': self.model.state_dict() if self.model else None,
+            'likelihood_state_dict': None,
+            'mll_state_dict': self.mll.state_dict() if self.mll else None,
+            
+            # 详细的架构信息
+            'model_architecture': architecture_info,
+            
+            # 保存训练数据（GP模型需要）
+            'training_data': {},
+            
+            # 保存训练配置
+            'training_config': {
+                'num_epochs': self.training_metadata.get('num_epochs', 100),
+                'learning_rate': self.training_metadata.get('learning_rate', 0.1),
+                'convergence_threshold': self.training_metadata.get('convergence_threshold', 1e-6),
+            },
+            
+            # 版本信息
+            'save_format_version': '2.1_safe_improved',
+            'pytorch_version': str(torch.__version__),
+        }
+        
+        # 保存训练数据
+        if hasattr(self.model, 'train_inputs') and self.model.train_inputs:
+            save_data['training_data']['train_inputs'] = [inp.detach().cpu() for inp in self.model.train_inputs]
+        
+        if hasattr(self.model, 'train_targets') and self.model.train_targets is not None:
+            save_data['training_data']['train_targets'] = self.model.train_targets.detach().cpu()
+        
+        # 对于多输出模型，保存每个子模型的likelihood状态
+        if hasattr(self.model, 'models') and self.model.models:
+            save_data['sub_models_likelihood_state_dicts'] = []
+            for sub_model in self.model.models:
+                if hasattr(sub_model, 'likelihood'):
+                    save_data['sub_models_likelihood_state_dicts'].append(sub_model.likelihood.state_dict())
+                else:
+                    save_data['sub_models_likelihood_state_dicts'].append(None)
+        else:
+            # 单一模型的likelihood
+            if hasattr(self.model, 'likelihood'):
+                save_data['likelihood_state_dict'] = self.model.likelihood.state_dict()
+        
+        # 使用安全的torch.save，只保存参数
+        torch.save(save_data, model_path)
         
         # Save scaler if used
         if self.scaler_X is not None:
@@ -663,17 +748,19 @@ class GPWrapper:
                 'outcome_transform': self.outcome_transform,
                 'device': str(self.device),
                 'dtype': str(self.dtype),
+                'is_fitted': self.is_fitted,
+                'save_format': 'safe_parameters_only_v2.1',
                 **self.training_metadata
             }
             
             with open(metadata_path, 'w') as f:
                 json.dump(metadata, f, indent=2)
                 
-        logger.info(f"GP model saved to {model_path}")
+        logger.info(f"GP model parameters safely saved to {model_path} (format v2.1)")
         
     def load_model(self, model_path: Union[str, Path]) -> 'GPWrapper':
         """
-        Load a trained GP model.
+        Load a trained GP model using safe parameter-only approach.
         
         Args:
             model_path: Path to load the model from
@@ -696,10 +783,11 @@ class GPWrapper:
             self.outcome_transform = metadata['outcome_transform']
             self.device = torch.device(metadata['device'])
             self.dtype = getattr(torch, metadata['dtype'].split('.')[-1])
+            self.is_fitted = metadata.get('is_fitted', True)
             self.training_metadata = {k: v for k, v in metadata.items() 
                                     if k not in ['model_type', 'target_dimension', 'feature_names', 
                                                'target_names', 'scaling_method', 'outcome_transform', 
-                                               'device', 'dtype']}
+                                               'device', 'dtype', 'is_fitted', 'save_format']}
         else:
             logger.warning("Metadata file not found. Some model information may be incomplete.")
             
@@ -714,13 +802,407 @@ class GPWrapper:
         if scaler_path.exists():
             self.scaler_X = joblib.load(scaler_path)
             
-        # Note: Model architecture needs to be recreated before loading state dict
-        # This requires the original training data structure or separate architecture saving
-        logger.warning("Model state dict loaded. Call fit() with dummy data to recreate architecture, then load state dict manually.")
-        
-        self.is_fitted = True
+        # Load model parameters
+        if model_path.exists():
+            try:
+                # 使用安全的加载方式
+                try:
+                    # 首先尝试最安全的方式
+                    saved_data = torch.load(model_path, map_location=self.device, weights_only=True)
+                except Exception as e:
+                    logger.warning(f"Weights-only loading failed: {e}")
+                    logger.info("Falling back to standard loading (less secure but compatible)")
+                    # 回退到标准加载方式
+                    saved_data = torch.load(model_path, map_location=self.device, weights_only=False)
+                    
+                    # 添加基本的安全验证：确保这是我们期望的数据格式
+                    if not isinstance(saved_data, dict):
+                        raise ValueError("Loaded data is not in expected dictionary format")
+                    
+                    # 验证关键字段
+                    expected_keys = ['save_format_version', 'model_architecture']
+                    if not any(key in saved_data for key in expected_keys):
+                        logger.warning("Loaded data does not contain expected safety markers")
+                
+                # 检查保存格式
+                if isinstance(saved_data, dict) and 'save_format_version' in saved_data and 'safe_improved' in saved_data['save_format_version']:
+                    # 新的安全格式v2.1：直接从架构信息重建模型
+                    logger.info(f"Loading model using safe format: {saved_data['save_format_version']}")
+                    
+                    # 从架构信息重建模型
+                    architecture = saved_data['model_architecture']
+                    training_data = saved_data.get('training_data', {})
+                    self._reconstruct_model_from_architecture(architecture, training_data)
+                    
+                    # 加载保存的参数
+                    if 'model_state_dict' in saved_data and saved_data['model_state_dict']:
+                        self.model.load_state_dict(saved_data['model_state_dict'])
+                        
+                    # 加载likelihood参数
+                    if architecture.get('is_multi_output', False):
+                        # 多输出模型：加载每个子模型的likelihood
+                        if 'sub_models_likelihood_state_dicts' in saved_data and hasattr(self.model, 'models'):
+                            try:
+                                sub_models = self.model.models
+                                for i, likelihood_state in enumerate(saved_data['sub_models_likelihood_state_dicts']):
+                                    if likelihood_state and i < len(sub_models) and hasattr(sub_models[i], 'likelihood'):
+                                        sub_models[i].likelihood.load_state_dict(likelihood_state)
+                            except (AttributeError, IndexError, TypeError) as e:
+                                logger.warning(f"Could not load sub-model likelihood states: {e}")
+                    else:
+                        # 单输出模型：加载likelihood
+                        if 'likelihood_state_dict' in saved_data and saved_data['likelihood_state_dict']:
+                            if hasattr(self.model, 'likelihood'):
+                                self.model.likelihood.load_state_dict(saved_data['likelihood_state_dict'])
+                    
+                    # 加载MLL参数
+                    if 'mll_state_dict' in saved_data and saved_data['mll_state_dict'] and self.mll:
+                        self.mll.load_state_dict(saved_data['mll_state_dict'])
+                        
+                    self.model.eval()
+                    logger.info("Model successfully reconstructed and parameters loaded")
+                    
+                elif isinstance(saved_data, dict) and 'save_format_version' in saved_data and saved_data['save_format_version'] == '2.0_safe':
+                    # 旧的v2.0安全格式：需要训练数据来初始化
+                    logger.info("Loading model using old safe parameter-only format (requires training data)")
+                    
+                    # 从保存的架构信息重新创建模型
+                    architecture = saved_data['model_architecture']
+                    
+                    # 这里需要训练数据来重新创建模型架构
+                    # 为了安全加载，我们创建一个延迟初始化的包装器
+                    class SafeLoadedGPModel:
+                        def __init__(self, saved_data, wrapper):
+                            self.saved_data = saved_data
+                            self.wrapper = wrapper
+                            self._initialized = False
+                            self._model = None
+                            
+                        def _initialize_from_data(self, X, y):
+                            """使用训练数据初始化模型架构"""
+                            if self._initialized:
+                                return
+                                
+                            # 重新创建模型架构
+                            self.wrapper._create_model_architecture(X, y)
+                            
+                            # 加载保存的参数
+                            if 'model_state_dict' in self.saved_data and self.saved_data['model_state_dict']:
+                                self.wrapper.model.load_state_dict(self.saved_data['model_state_dict'])
+                                
+                            if hasattr(self.wrapper.model, 'likelihood') and 'likelihood_state_dict' in self.saved_data and self.saved_data['likelihood_state_dict']:
+                                self.wrapper.model.likelihood.load_state_dict(self.saved_data['likelihood_state_dict'])
+                                
+                            if self.wrapper.mll and 'mll_state_dict' in self.saved_data and self.saved_data['mll_state_dict']:
+                                self.wrapper.mll.load_state_dict(self.saved_data['mll_state_dict'])
+                                
+                            self.wrapper.model.eval()
+                            self._initialized = True
+                            logger.info("Model architecture successfully reconstructed and parameters loaded")
+                            
+                        def predict(self, X, return_std=False):
+                            if not self._initialized:
+                                raise ValueError(
+                                    "Model loaded from old safe format requires initialization. "
+                                    "Please call wrapper.initialize_loaded_model(X_train, y_train) first."
+                                )
+                            return self.wrapper.model.predict(X, return_std=return_std)
+                            
+                        def posterior(self, X):
+                            if not self._initialized:
+                                raise ValueError(
+                                    "Model loaded from old safe format requires initialization. "
+                                    "Please call wrapper.initialize_loaded_model(X_train, y_train) first."
+                                )
+                            return self.wrapper.model.posterior(X)
+                            
+                        def eval(self):
+                            return self
+                            
+                        def __getattr__(self, name):
+                            if not self._initialized:
+                                raise ValueError(
+                                    "Model loaded from old safe format requires initialization. "
+                                    "Please call wrapper.initialize_loaded_model(X_train, y_train) first."
+                                )
+                            return getattr(self.wrapper.model, name)
+                    
+                    self.model = SafeLoadedGPModel(saved_data, self)
+                    self._safe_loaded_data = saved_data
+                    
+                elif isinstance(saved_data, dict) and 'model' in saved_data:
+                    # 旧的不安全格式 - 为了向后兼容
+                    logger.warning("Loading model using old unsafe format. Consider retraining with new safe format.")
+                    self.model = saved_data['model']
+                    self.mll = saved_data.get('mll')
+                    if self.model:
+                        self.model.eval()
+                        
+                elif hasattr(saved_data, 'eval'):
+                    # 直接的模型对象
+                    logger.warning("Loading direct model object. Consider retraining with new safe format.")
+                    self.model = saved_data
+                    self.model.eval()
+                    
+                else:
+                    # 更老的格式 - state_dict only
+                    logger.warning("Loaded old format (state_dict only). Model reconstruction needed.")
+                    self._saved_state_dict = saved_data
+                    
+                    class IncompleteModel:
+                        def __init__(self, state_dict, wrapper):
+                            self.state_dict = state_dict
+                            self.wrapper = wrapper
+                            
+                        def predict(self, X, return_std=False):
+                            raise ValueError(
+                                "GP model loaded from old state_dict format. "
+                                "Please retrain the model to save complete state, "
+                                "or call wrapper.reconstruct_from_training_data(X, y) first."
+                            )
+                            
+                        def posterior(self, X):
+                            raise ValueError(
+                                "GP model loaded from old state_dict format. "
+                                "Please retrain the model to save complete state."
+                            )
+                            
+                        def eval(self):
+                            return self
+                            
+                    self.model = IncompleteModel(saved_data, self)
+                    
+            except Exception as e:
+                logger.error(f"Failed to load GP model: {e}")
+                self.model = None
+                self.is_fitted = False
+                raise
+                
+        else:
+            raise FileNotFoundError(f"Model file not found: {model_path}")
+            
         logger.info(f"GP model loaded from {model_path}")
+        return self
+    
+    def _reconstruct_model_from_architecture(self, architecture: Dict[str, Any], training_data: Dict[str, Any] = None) -> None:
+        """
+        从架构信息重建模型（使用保存的训练数据）
         
+        Args:
+            architecture: 保存的架构信息字典
+            training_data: 保存的训练数据字典
+        """
+        # 更新wrapper的属性
+        self.target_dimension = architecture['target_dimension']
+        self.feature_names = architecture['feature_names']
+        self.target_names = architecture['target_names']
+        self.scaling_method = architecture['scaling_method']
+        self.outcome_transform = architecture['outcome_transform']
+        self.device = torch.device(architecture['device'])
+        self.dtype = getattr(torch, architecture['dtype'].split('.')[-1])
+        
+        # 更新tkwargs
+        self.tkwargs = {
+            "dtype": self.dtype,
+            "device": self.device,
+        }
+        
+        # 使用保存的训练数据或创建虚拟数据
+        if training_data and 'train_inputs' in training_data and 'train_targets' in training_data:
+            # 使用真实的训练数据
+            train_X = training_data['train_inputs'][0].to(**self.tkwargs)
+            train_y = training_data['train_targets'].to(**self.tkwargs)
+            logger.info("Using saved training data for model reconstruction")
+        else:
+            # 回退到虚拟数据（不推荐，但为了兼容性）
+            input_dim = architecture.get('input_dim', len(self.feature_names) if self.feature_names else 1)
+            train_X = torch.zeros(2, input_dim, **self.tkwargs)
+            train_y = torch.zeros(2, 1, **self.tkwargs) if not architecture.get('is_multi_output', False) else torch.zeros(2, architecture['target_dimension'], **self.tkwargs)
+            logger.warning("Using dummy data for model reconstruction (predictions may be incorrect)")
+        
+        if architecture.get('is_multi_output', False):
+            # 多输出模型
+            if train_y.ndim == 1:
+                train_y = train_y.unsqueeze(-1)
+            
+            # 创建ModelListGP
+            models = []
+            for i in range(self.target_dimension):
+                train_y_single = train_y[:, i:i+1] if train_y.shape[1] > 1 else train_y
+                
+                if self.outcome_transform:
+                    outcome_transform = Standardize(m=1)
+                else:
+                    outcome_transform = None
+                    
+                single_model = SingleTaskGP(
+                    train_X,
+                    train_y_single,
+                    outcome_transform=outcome_transform
+                ).to(**self.tkwargs)
+                models.append(single_model)
+            
+            self.model = ModelListGP(*models)
+            
+            # 创建联合边际似然
+            mlls = [ExactMarginalLogLikelihood(model.likelihood, model) for model in self.model.models]
+            self.mll = SumMarginalLogLikelihood(*mlls) if len(mlls) > 1 else mlls[0]
+            
+        else:
+            # 单输出模型
+            if train_y.ndim == 1:
+                train_y = train_y.unsqueeze(-1)
+            
+            if self.outcome_transform:
+                outcome_transform = Standardize(m=1)
+            else:
+                outcome_transform = None
+                
+            self.model = SingleTaskGP(
+                train_X, 
+                train_y,
+                outcome_transform=outcome_transform
+            ).to(**self.tkwargs)
+            
+            # 创建边际似然
+            self.mll = ExactMarginalLogLikelihood(self.model.likelihood, self.model)
+        
+        # 设置为训练模式以便加载参数
+        self.model.train()
+        
+        logger.info(f"Model architecture reconstructed: {architecture['model_class']} with {self.target_dimension} output(s)")
+
+    def _create_model_architecture(self, X: np.ndarray, y: np.ndarray) -> None:
+        """
+        重新创建模型架构（用于安全加载）
+        
+        Args:
+            X: 训练特征数据
+            y: 训练目标数据
+        """
+        # 确保输入是numpy数组
+        X = np.asarray(X)
+        y = np.asarray(y)
+        
+        # 数据预处理
+        if self.scaler_X is not None:
+            X_scaled = self.scaler_X.transform(X)
+        else:
+            X_scaled = X
+            
+        # 转换为PyTorch张量
+        X_tensor = torch.tensor(X_scaled, **self.tkwargs)
+        y_tensor = torch.tensor(y, **self.tkwargs)
+        
+        # 确保正确的维度
+        if y_tensor.ndim == 1:
+            y_tensor = y_tensor.unsqueeze(-1)
+        
+        # 根据目标维度选择模型类型
+        if self.target_dimension == 1:
+            # 单输出GP
+            if self.outcome_transform:
+                outcome_transform = Standardize(m=1)
+            else:
+                outcome_transform = None
+                
+            self.model = SingleTaskGP(
+                X_tensor, 
+                y_tensor,  # 保持2维形状
+                outcome_transform=outcome_transform
+            ).to(**self.tkwargs)
+            
+            # 创建边际似然
+            self.mll = ExactMarginalLogLikelihood(self.model.likelihood, self.model)
+            
+        else:
+            # 多输出GP - 使用ModelListGP
+            models = []
+            for i in range(self.target_dimension):
+                if self.outcome_transform:
+                    outcome_transform = Standardize(m=1)
+                else:
+                    outcome_transform = None
+                    
+                single_model = SingleTaskGP(
+                    X_tensor,
+                    y_tensor[:, i:i+1],
+                    outcome_transform=outcome_transform
+                ).to(**self.tkwargs)
+                models.append(single_model)
+            
+            self.model = ModelListGP(*models)
+            
+            # 为多输出模型创建联合边际似然
+            mlls = [ExactMarginalLogLikelihood(model.likelihood, model) for model in self.model.models]
+            self.mll = SumMarginalLogLikelihood(*mlls) if len(mlls) > 1 else mlls[0]
+            
+        # 设置为训练模式以便加载参数
+        self.model.train()
+        
+        logger.info(f"Model architecture recreated: {type(self.model).__name__} with {self.target_dimension} output(s)")
+
+    def initialize_loaded_model(self, X: np.ndarray, y: np.ndarray) -> 'GPWrapper':
+        """
+        Initialize a safely loaded model with training data.
+        
+        Args:
+            X: Training features (used to reconstruct architecture)
+            y: Training targets (used to reconstruct architecture)
+            
+        Returns:
+            Self for method chaining
+        """
+        if hasattr(self.model, '_initialize_from_data'):
+            self.model._initialize_from_data(X, y)
+            # 将实际的模型对象替换为初始化后的模型
+            self.model = self.model.wrapper.model
+        else:
+            logger.warning("Model does not require initialization or is already initialized")
+            
+        return self
+        
+    def reconstruct_from_training_data(self, X: np.ndarray, y: np.ndarray) -> 'GPWrapper':
+        """
+        Reconstruct model architecture from training data (for old state_dict format).
+        
+        Args:
+            X: Training features (used to determine architecture)
+            y: Training targets (used to determine architecture)
+            
+        Returns:
+            Self for method chaining
+        """
+        if not hasattr(self, '_saved_state_dict'):
+            raise ValueError("No saved state_dict found. This method is only for old format models.")
+            
+        logger.info("Reconstructing GP model architecture from training data...")
+        
+        # Prepare data to match original format
+        X_array, _ = self._prepare_features(X)
+        y_array, _, _ = self._prepare_targets(y, self.target_dimension)
+        
+        # Scale features if scaler exists
+        if self.scaler_X:
+            X_scaled = self.scaler_X.transform(X_array)
+        else:
+            X_scaled = X_array
+            
+        # Convert to tensors
+        train_X = torch.tensor(X_scaled, **self.tkwargs)
+        train_Y = torch.tensor(y_array, **self.tkwargs)
+        
+        # Rebuild model architecture
+        self.model, self.mll = self._build_model(train_X, train_Y)
+        
+        # Load the saved state_dict
+        self.model.load_state_dict(self._saved_state_dict)
+        self.model.eval()
+        
+        # Clean up
+        delattr(self, '_saved_state_dict')
+        
+        logger.info("Successfully reconstructed GP model from training data")
         return self
         
     def generate_performance_summary(self, cv_results: Optional[Dict[str, Any]] = None) -> str:

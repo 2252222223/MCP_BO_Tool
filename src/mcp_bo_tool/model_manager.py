@@ -213,6 +213,10 @@ class ModelManager:
         """
         Load a trained model.
         
+        Supports multiple model formats:
+        - .pt/.pth: PyTorch models (e.g., Gaussian Process models)
+        - .joblib/.pkl: Joblib/Pickle models (e.g., Random Forest, XGBoost)
+        
         Args:
             model_id: Model identifier
             
@@ -224,15 +228,33 @@ class ModelManager:
             self.metadata = self._load_metadata()
             
             if model_id not in self.metadata["models"]:
-                # Also try direct file loading as fallback
+                # Try direct file loading as fallback - check multiple formats
                 model_dir = self.models_dir / model_id
-                model_path = model_dir / "model.joblib"
                 
-                if model_path.exists():
-                    logger.warning(f"Model {model_id} not in metadata but file exists, loading directly")
-                    import joblib
-                    model = joblib.load(model_path)
-                    logger.info(f"Loaded model directly: {model_id}")
+                # Check for different model file formats
+                model_path = None
+                model_format = None
+                
+                # Priority order: .pt (GP models), .joblib (RF/XGB), .pkl (legacy)
+                for ext, format_type in [('.pt', 'pytorch'), ('.pth', 'pytorch'), 
+                                       ('.joblib', 'joblib'), ('.pkl', 'joblib')]:
+                    potential_path = model_dir / f"model{ext}"
+                    if potential_path.exists():
+                        model_path = potential_path
+                        model_format = format_type
+                        break
+                
+                # Also check for gp_model.pt (common GP naming)
+                if not model_path:
+                    gp_model_path = model_dir / "gp_model.pt"
+                    if gp_model_path.exists():
+                        model_path = gp_model_path
+                        model_format = 'pytorch'
+                
+                if model_path:
+                    logger.warning(f"Model {model_id} not in metadata but file exists: {model_path}")
+                    model = self._load_model_by_format(model_path, model_format)
+                    logger.info(f"Loaded model directly: {model_id} (format: {model_format})")
                     return model
                 else:
                     raise ValueError(f"Model {model_id} not found")
@@ -243,16 +265,139 @@ class ModelManager:
             if not Path(model_path).exists():
                 raise FileNotFoundError(f"Model file not found: {model_path}")
             
-            import joblib
-            model = joblib.load(model_path)
+            # Determine model format from file extension or model_info
+            model_format = self._determine_model_format(model_path, model_info)
             
-            logger.info(f"Loaded model: {model_id}")
+            # Load model using appropriate method
+            model = self._load_model_by_format(model_path, model_format)
+            
+            logger.info(f"Loaded model: {model_id} (format: {model_format})")
             return model
             
         except Exception as e:
-            logger.error(f"Failed to load model: {e}")
+            logger.error(f"Failed to load model {model_id}: {e}")
             raise
+    
+    def _determine_model_format(self, model_path: str, model_info: dict) -> str:
+        """
+        Determine the model format from path and metadata.
         
+        Args:
+            model_path: Path to model file
+            model_info: Model metadata
+            
+        Returns:
+            Model format ('pytorch', 'joblib')
+        """
+        # Check model_info for explicit format
+        if 'model_format' in model_info:
+            return model_info['model_format']
+        
+        # Check model_info for model type
+        if 'model_type' in model_info:
+            model_type = model_info['model_type'].lower()
+            if 'gp' in model_type or 'gaussian' in model_type:
+                return 'pytorch'
+            elif 'forest' in model_type or 'xgb' in model_type or 'xgboost' in model_type:
+                return 'joblib'
+        
+        # Fallback to file extension
+        model_path = Path(model_path)
+        if model_path.suffix.lower() in ['.pt', '.pth']:
+            return 'pytorch'
+        elif model_path.suffix.lower() in ['.joblib', '.pkl']:
+            return 'joblib'
+        
+        # Default to joblib for backward compatibility
+        logger.warning(f"Could not determine model format for {model_path}, defaulting to joblib")
+        return 'joblib'
+    
+    def _load_model_by_format(self, model_path: str, model_format: str) -> Any:
+        """
+        Load model using the specified format.
+        
+        Args:
+            model_path: Path to model file
+            model_format: Format type ('pytorch', 'joblib')
+            
+        Returns:
+            Loaded model object
+        """
+        model_path = Path(model_path)
+        
+        if model_format == 'pytorch':
+            try:
+                import torch
+                
+                # For GP models, we need to load both the model and its state
+                # Check if this is a GPWrapper model by looking for metadata
+                model_dir = model_path.parent
+                
+                # Check multiple possible metadata file names
+                metadata_paths = [
+                    model_dir / "model_metadata.json",
+                    model_dir / "gp_model_metadata.json", 
+                    model_dir / f"{model_path.stem}_metadata.json"
+                ]
+                
+                metadata_path = None
+                for path in metadata_paths:
+                    if path.exists():
+                        metadata_path = path
+                        break
+                
+                if metadata_path:
+                    # This is likely a GPWrapper model, need to reconstruct it
+                    logger.info(f"Loading GPWrapper model with metadata from: {metadata_path}")
+                    # Use GPWrapper's own load_model method
+                    from .gp_wrapper import GPWrapper
+                    gp_wrapper = GPWrapper()
+                    
+                    # Try different model file paths for GPWrapper
+                    model_file_candidates = [
+                        model_dir / "gp_model.pt",
+                        model_dir / "model.pt",
+                        model_path  # The original path passed in
+                    ]
+                    
+                    for candidate in model_file_candidates:
+                        if candidate.exists():
+                            try:
+                                return gp_wrapper.load_model(candidate)
+                            except Exception as e:
+                                logger.warning(f"Failed to load GP model from {candidate}: {e}")
+                                continue
+                    
+                    raise ValueError(f"Could not load GP model from any candidate path: {[p.name for p in model_file_candidates]}")
+                else:
+                    # Direct PyTorch model loading - check if it's a state_dict
+                    logger.info("Loading PyTorch model directly")
+                    device = torch.device('cuda' if torch.cuda.is_available() else 'cpu')
+                    loaded_data = torch.load(model_path, map_location=device)
+                    
+                    # Check if loaded data is a state_dict (OrderedDict)
+                    if isinstance(loaded_data, (dict, torch.nn.modules.utils._IncompatibleKeys)) and 'state_dict' not in str(type(loaded_data)):
+                        # This is likely a state_dict, need model architecture to load it
+                        logger.warning("Loaded state_dict but no metadata found. Cannot reconstruct GP model without architecture info.")
+                        raise ValueError(
+                            "GP model state_dict loaded but no metadata found. "
+                            "Need metadata file to reconstruct model architecture. "
+                            f"Expected files: {[p.name for p in metadata_paths]}"
+                        )
+                    else:
+                        # This might be a complete model object
+                        return loaded_data
+                    
+            except ImportError:
+                raise ImportError("PyTorch is required to load .pt/.pth model files")
+                
+        elif model_format == 'joblib':
+            import joblib
+            return joblib.load(model_path)
+        
+        else:
+            raise ValueError(f"Unsupported model format: {model_format}")
+    
     def list_models(self) -> List[Dict[str, Any]]:
         """
         List all available models.
@@ -289,7 +434,9 @@ class ModelManager:
             # First try to get detailed metadata from model directory
             model_dir = self.models_dir / model_id
             metadata_path = model_dir / "metadata.json"
-            
+            print("*"*100)
+            print("metadata_path",metadata_path)
+            print("*"*100)
             if metadata_path.exists():
                 try:
                     with open(metadata_path, 'r', encoding='utf-8') as f:
