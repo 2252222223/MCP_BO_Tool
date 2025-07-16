@@ -1,0 +1,1672 @@
+{
+  "models": {
+    "test_gp_cv_simple": {
+      "model_id": "test_gp_cv_simple",
+      "model_name": "test_gp_cv_simple",
+      "model_path": "trained_models/test_gp_cv_simple/gp_model.pt",
+      "task_type": "gp_regression",
+      "performance_metrics": {
+        "MSE": 0.01616195012085099,
+        "MAE": 0.10031756480912776,
+        "R2": 0.983838049879149,
+        "RMSE": 0.12712965869871196
+      },
+      "feature_names": [
+        "feature_1",
+        "feature_2"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-15T12:40:41.949518",
+      "file_exists": true
+    },
+    "96274aac-e131-4b26-aafe-296a01e4b639": {
+      "model_id": "96274aac-e131-4b26-aafe-296a01e4b639",
+      "model_name": "gp_model_96274aac-e131-4b26-aafe-296a01e4b639",
+      "model_path": "trained_models/96274aac-e131-4b26-aafe-296a01e4b639/gp_model.pt",
+      "task_type": "gp_regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-15T12:42:10.208502",
+      "file_exists": true
+    },
+    "5181eb7d-52f8-40ad-905a-287a2a973417": {
+      "model_id": "5181eb7d-52f8-40ad-905a-287a2a973417",
+      "model_name": "gp_model_5181eb7d-52f8-40ad-905a-287a2a973417",
+      "model_path": "trained_models/5181eb7d-52f8-40ad-905a-287a2a973417/gp_model.pt",
+      "task_type": "gp_regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-15T13:44:06.742242",
+      "file_exists": true
+    },
+    "02e91e21-40b0-4414-8b68-8572c26181ad": {
+      "model_id": "02e91e21-40b0-4414-8b68-8572c26181ad",
+      "model_name": "gp_model_02e91e21-40b0-4414-8b68-8572c26181ad",
+      "model_path": "trained_models/02e91e21-40b0-4414-8b68-8572c26181ad/gp_model.pt",
+      "task_type": "gp_regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-15T13:48:11.239622",
+      "file_exists": true
+    },
+    "f22f98d9-efcb-4e31-90c6-baf2c29c53bf": {
+      "model_id": "f22f98d9-efcb-4e31-90c6-baf2c29c53bf",
+      "model_name": "gp_model_f22f98d9-efcb-4e31-90c6-baf2c29c53bf",
+      "model_path": "trained_models/f22f98d9-efcb-4e31-90c6-baf2c29c53bf/gp_model.pt",
+      "task_type": "gp_regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-15T14:58:23.734151",
+      "file_exists": true
+    },
+    "8e39c361-8758-4bb0-875f-f1d68e17f105": {
+      "model_id": "8e39c361-8758-4bb0-875f-f1d68e17f105",
+      "model_name": "gp_model_8e39c361-8758-4bb0-875f-f1d68e17f105",
+      "model_path": "trained_models/8e39c361-8758-4bb0-875f-f1d68e17f105/gp_model.pt",
+      "task_type": "gp_regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-15T16:55:02.252047",
+      "file_exists": true
+    },
+    "d5c77dd1-8001-4a34-a12b-d4292eff5076": {
+      "model_id": "d5c77dd1-8001-4a34-a12b-d4292eff5076",
+      "model_name": "gp_model_d5c77dd1-8001-4a34-a12b-d4292eff5076",
+      "model_path": "trained_models/d5c77dd1-8001-4a34-a12b-d4292eff5076/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-15T17:11:33.330888",
+      "file_exists": true
+    },
+    "183ea4c7-fed5-4f6b-b90f-a26078201bbf": {
+      "model_id": "183ea4c7-fed5-4f6b-b90f-a26078201bbf",
+      "model_name": "gp_model_183ea4c7-fed5-4f6b-b90f-a26078201bbf",
+      "model_path": "trained_models/183ea4c7-fed5-4f6b-b90f-a26078201bbf/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-15T17:25:06.338351",
+      "file_exists": true
+    },
+    "0e7b98ee-09e4-4011-a9f8-88e504710f93": {
+      "model_id": "0e7b98ee-09e4-4011-a9f8-88e504710f93",
+      "model_name": "gp_model_0e7b98ee-09e4-4011-a9f8-88e504710f93",
+      "model_path": "trained_models/0e7b98ee-09e4-4011-a9f8-88e504710f93/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-15T17:27:31.602407",
+      "file_exists": true
+    },
+    "ce28771d-87ef-4253-89f7-2fa9b2c8f8e8": {
+      "model_id": "ce28771d-87ef-4253-89f7-2fa9b2c8f8e8",
+      "model_name": "gp_model_ce28771d-87ef-4253-89f7-2fa9b2c8f8e8",
+      "model_path": "trained_models/ce28771d-87ef-4253-89f7-2fa9b2c8f8e8/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-15T18:19:55.065058",
+      "file_exists": true
+    },
+    "ee20c94e-a66a-45db-afd3-13c49f4410da": {
+      "model_id": "ee20c94e-a66a-45db-afd3-13c49f4410da",
+      "model_name": "gp_model_ee20c94e-a66a-45db-afd3-13c49f4410da",
+      "model_path": "trained_models/ee20c94e-a66a-45db-afd3-13c49f4410da/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-15T23:03:50.351170",
+      "file_exists": true
+    },
+    "081072d1-31d9-4606-ab3e-0e398e3db403": {
+      "model_id": "081072d1-31d9-4606-ab3e-0e398e3db403",
+      "model_name": "gp_model_081072d1-31d9-4606-ab3e-0e398e3db403",
+      "model_path": "trained_models/081072d1-31d9-4606-ab3e-0e398e3db403/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-15T23:08:59.305289",
+      "file_exists": true
+    },
+    "14fe4aec-3ad5-4e82-a5b9-bf38ac940093": {
+      "model_id": "14fe4aec-3ad5-4e82-a5b9-bf38ac940093",
+      "model_name": "gp_model_14fe4aec-3ad5-4e82-a5b9-bf38ac940093",
+      "model_path": "trained_models/14fe4aec-3ad5-4e82-a5b9-bf38ac940093/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-15T23:36:35.081137",
+      "file_exists": true
+    },
+    "0617b4cd-f9a0-4e19-97f4-4865613ac71c": {
+      "model_id": "0617b4cd-f9a0-4e19-97f4-4865613ac71c",
+      "model_name": "gp_model_0617b4cd-f9a0-4e19-97f4-4865613ac71c",
+      "model_path": "trained_models/0617b4cd-f9a0-4e19-97f4-4865613ac71c/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-15T23:42:20.791655",
+      "file_exists": true
+    },
+    "28486de2-9390-4fb2-accc-20d5a5ff7c82": {
+      "model_id": "28486de2-9390-4fb2-accc-20d5a5ff7c82",
+      "model_name": "gp_model_28486de2-9390-4fb2-accc-20d5a5ff7c82",
+      "model_path": "trained_models/28486de2-9390-4fb2-accc-20d5a5ff7c82/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-15T23:44:16.840019",
+      "file_exists": true
+    },
+    "6a06153d-dcb8-4b06-b88e-767b721007c4": {
+      "model_id": "6a06153d-dcb8-4b06-b88e-767b721007c4",
+      "model_name": "gp_model_6a06153d-dcb8-4b06-b88e-767b721007c4",
+      "model_path": "trained_models/6a06153d-dcb8-4b06-b88e-767b721007c4/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-15T23:50:50.930161",
+      "file_exists": true
+    },
+    "0489d687-b467-4d99-a5fa-2c04bb0b2073": {
+      "model_id": "0489d687-b467-4d99-a5fa-2c04bb0b2073",
+      "model_name": "gp_model_0489d687-b467-4d99-a5fa-2c04bb0b2073",
+      "model_path": "trained_models/0489d687-b467-4d99-a5fa-2c04bb0b2073/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-16T00:10:51.681624",
+      "file_exists": true
+    },
+    "4869ba9d-bd65-4a9b-99a7-f2cf7e2d3bde": {
+      "model_id": "4869ba9d-bd65-4a9b-99a7-f2cf7e2d3bde",
+      "model_name": "gp_model_4869ba9d-bd65-4a9b-99a7-f2cf7e2d3bde",
+      "model_path": "trained_models/4869ba9d-bd65-4a9b-99a7-f2cf7e2d3bde/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-16T00:26:14.646725",
+      "file_exists": true
+    },
+    "561062a8-ccac-4cf7-8729-c263f139035f": {
+      "model_id": "561062a8-ccac-4cf7-8729-c263f139035f",
+      "model_name": "gp_model_561062a8-ccac-4cf7-8729-c263f139035f",
+      "model_path": "trained_models/561062a8-ccac-4cf7-8729-c263f139035f/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-16T00:42:11.497687",
+      "file_exists": true
+    },
+    "dc47923c-390b-457c-b708-31938e261f19": {
+      "model_id": "dc47923c-390b-457c-b708-31938e261f19",
+      "model_name": "gp_model_dc47923c-390b-457c-b708-31938e261f19",
+      "model_path": "trained_models/dc47923c-390b-457c-b708-31938e261f19/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-16T00:44:55.352199",
+      "file_exists": true
+    },
+    "39c48264-cc50-48e6-98b1-b4e77f00adbf": {
+      "model_id": "39c48264-cc50-48e6-98b1-b4e77f00adbf",
+      "model_name": "gp_model_39c48264-cc50-48e6-98b1-b4e77f00adbf",
+      "model_path": "trained_models/39c48264-cc50-48e6-98b1-b4e77f00adbf/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-16T01:32:59.388421",
+      "file_exists": true
+    },
+    "9a296b28-f801-4518-b0cc-9c84430caf0e": {
+      "model_id": "9a296b28-f801-4518-b0cc-9c84430caf0e",
+      "model_name": "gp_model_9a296b28-f801-4518-b0cc-9c84430caf0e",
+      "model_path": "trained_models/9a296b28-f801-4518-b0cc-9c84430caf0e/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-16T01:49:28.052547",
+      "file_exists": true
+    },
+    "0786d96a-fdc5-48fb-87f2-2189e23169d2": {
+      "model_id": "0786d96a-fdc5-48fb-87f2-2189e23169d2",
+      "model_name": "gp_model_0786d96a-fdc5-48fb-87f2-2189e23169d2",
+      "model_path": "trained_models/0786d96a-fdc5-48fb-87f2-2189e23169d2/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-16T02:59:42.110725",
+      "file_exists": true
+    },
+    "e4178651-1d4d-4e68-9e00-93a4f0bfcac5": {
+      "model_id": "e4178651-1d4d-4e68-9e00-93a4f0bfcac5",
+      "model_name": "gp_model_e4178651-1d4d-4e68-9e00-93a4f0bfcac5",
+      "model_path": "trained_models/e4178651-1d4d-4e68-9e00-93a4f0bfcac5/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-16T12:43:01.771018",
+      "file_exists": true
+    },
+    "30621b82-d0e5-4fd9-96eb-a28e6046d45e": {
+      "model_id": "30621b82-d0e5-4fd9-96eb-a28e6046d45e",
+      "model_name": "gp_model_30621b82-d0e5-4fd9-96eb-a28e6046d45e",
+      "model_path": "trained_models/30621b82-d0e5-4fd9-96eb-a28e6046d45e/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-16T13:38:44.015868",
+      "file_exists": true
+    },
+    "fc00d16b-8c68-40c4-bd1d-c2fabb3bbf88": {
+      "model_id": "fc00d16b-8c68-40c4-bd1d-c2fabb3bbf88",
+      "model_name": "gp_model_fc00d16b-8c68-40c4-bd1d-c2fabb3bbf88",
+      "model_path": "trained_models/fc00d16b-8c68-40c4-bd1d-c2fabb3bbf88/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-16T14:11:37.802977",
+      "file_exists": true
+    },
+    "500da5f6-a276-4f80-946c-f80588bf8a2d": {
+      "model_id": "500da5f6-a276-4f80-946c-f80588bf8a2d",
+      "model_name": "gp_model_500da5f6-a276-4f80-946c-f80588bf8a2d",
+      "model_path": "trained_models/500da5f6-a276-4f80-946c-f80588bf8a2d/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-16T14:14:22.090555",
+      "file_exists": true
+    },
+    "7c57215f-2634-462e-92de-ca766378e1ed": {
+      "model_id": "7c57215f-2634-462e-92de-ca766378e1ed",
+      "model_name": "gp_model_7c57215f-2634-462e-92de-ca766378e1ed",
+      "model_path": "trained_models/7c57215f-2634-462e-92de-ca766378e1ed/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-16T14:16:38.805655",
+      "file_exists": true
+    },
+    "eaa5cdf3-8780-4c49-b237-d032eccbae6b": {
+      "model_id": "eaa5cdf3-8780-4c49-b237-d032eccbae6b",
+      "model_name": "gp_model_eaa5cdf3-8780-4c49-b237-d032eccbae6b",
+      "model_path": "trained_models/eaa5cdf3-8780-4c49-b237-d032eccbae6b/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-16T14:19:30.870380",
+      "file_exists": true
+    },
+    "f03c9fbe-3997-42f0-b78a-907e8adf8b90": {
+      "model_id": "f03c9fbe-3997-42f0-b78a-907e8adf8b90",
+      "model_name": "gp_model_f03c9fbe-3997-42f0-b78a-907e8adf8b90",
+      "model_path": "trained_models/f03c9fbe-3997-42f0-b78a-907e8adf8b90/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-16T14:30:21.802121",
+      "file_exists": true
+    },
+    "18bd3fe8-42ba-4259-ba9d-c22b4246c0ee": {
+      "model_id": "18bd3fe8-42ba-4259-ba9d-c22b4246c0ee",
+      "model_name": "gp_model_18bd3fe8-42ba-4259-ba9d-c22b4246c0ee",
+      "model_path": "trained_models/18bd3fe8-42ba-4259-ba9d-c22b4246c0ee/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "kernel": "RBFKernel(\n  (lengthscale_prior): LogNormalPrior()\n  (raw_lengthscale_constraint): GreaterThan(2.500E-02)\n)",
+        "outcome_transform": true,
+        "scaling_method": "standard"
+      },
+      "registered_at": "2025-07-16T14:42:18.381088",
+      "file_exists": true
+    },
+    "c1a04d35-94b0-42af-abc9-84f74456ade1": {
+      "model_id": "c1a04d35-94b0-42af-abc9-84f74456ade1",
+      "model_name": "gp_model_c1a04d35-94b0-42af-abc9-84f74456ade1",
+      "model_path": "trained_models/c1a04d35-94b0-42af-abc9-84f74456ade1/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "lengthscales": [
+          [
+            0.5615023545174573,
+            0.40328567186738873,
+            0.7859373854160797,
+            1.0550718619208466
+          ]
+        ],
+        "kernel_type": "RBFKernel",
+        "noise_variance": 0.02677974829958434,
+        "mean_constant": 0.16525621479104494,
+        "mean_type": "ConstantMean",
+        "outcome_means": [
+          [
+            -8.425044277140663e-16
+          ]
+        ],
+        "outcome_stdvs": [
+          [
+            1.0001850309942737
+          ]
+        ],
+        "target_dimension": 1,
+        "outcome_transform": true,
+        "n_parameters": 9
+      },
+      "registered_at": "2025-07-16T15:04:21.510466",
+      "file_exists": true
+    },
+    "c0dc70c0-4b7f-4300-aa45-db99e30781a4": {
+      "model_id": "c0dc70c0-4b7f-4300-aa45-db99e30781a4",
+      "model_name": "gp_model_c0dc70c0-4b7f-4300-aa45-db99e30781a4",
+      "model_path": "trained_models/c0dc70c0-4b7f-4300-aa45-db99e30781a4/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "lengthscales": [
+          [
+            0.5615023545174573,
+            0.40328567186738873,
+            0.7859373854160797,
+            1.0550718619208466
+          ]
+        ],
+        "kernel_type": "RBFKernel",
+        "noise_variance": 0.02677974829958434,
+        "mean_constant": 0.16525621479104494,
+        "mean_type": "ConstantMean",
+        "outcome_means": [
+          [
+            -8.425044277140663e-16
+          ]
+        ],
+        "outcome_stdvs": [
+          [
+            1.0001850309942737
+          ]
+        ],
+        "target_dimension": 1,
+        "outcome_transform": true,
+        "n_parameters": 9
+      },
+      "registered_at": "2025-07-16T15:06:36.888611",
+      "file_exists": true
+    },
+    "3f34f5b8-458c-4573-b96a-ed014f14368e": {
+      "model_id": "3f34f5b8-458c-4573-b96a-ed014f14368e",
+      "model_name": "gp_model_3f34f5b8-458c-4573-b96a-ed014f14368e",
+      "model_path": "trained_models/3f34f5b8-458c-4573-b96a-ed014f14368e/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "lengthscales": [
+          [
+            0.5615023545174573,
+            0.40328567186738873,
+            0.7859373854160797,
+            1.0550718619208466
+          ]
+        ],
+        "kernel_type": "RBFKernel",
+        "noise_variance": 0.02677974829958434,
+        "mean_constant": 0.16525621479104494,
+        "mean_type": "ConstantMean",
+        "outcome_means": [
+          [
+            -8.425044277140663e-16
+          ]
+        ],
+        "outcome_stdvs": [
+          [
+            1.0001850309942737
+          ]
+        ],
+        "target_dimension": 1,
+        "outcome_transform": true,
+        "n_parameters": 9
+      },
+      "registered_at": "2025-07-16T15:21:45.899962",
+      "file_exists": true
+    },
+    "d6eb3013-d959-4dfc-95d3-f8d5214d7f63": {
+      "model_id": "d6eb3013-d959-4dfc-95d3-f8d5214d7f63",
+      "model_name": "gp_model_d6eb3013-d959-4dfc-95d3-f8d5214d7f63",
+      "model_path": "trained_models/d6eb3013-d959-4dfc-95d3-f8d5214d7f63/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "lengthscales": [
+          [
+            0.5615023545174573,
+            0.40328567186738873,
+            0.7859373854160797,
+            1.0550718619208466
+          ]
+        ],
+        "kernel_type": "RBFKernel",
+        "noise_variance": 0.02677974829958434,
+        "mean_constant": 0.16525621479104494,
+        "mean_type": "ConstantMean",
+        "outcome_means": [
+          [
+            -8.425044277140663e-16
+          ]
+        ],
+        "outcome_stdvs": [
+          [
+            1.0001850309942737
+          ]
+        ],
+        "target_dimension": 1,
+        "outcome_transform": true,
+        "n_parameters": 9
+      },
+      "registered_at": "2025-07-16T15:34:31.024439",
+      "file_exists": true
+    },
+    "a619dfce-fcea-4e83-8e63-3e52998df621": {
+      "model_id": "a619dfce-fcea-4e83-8e63-3e52998df621",
+      "model_name": "gp_model_a619dfce-fcea-4e83-8e63-3e52998df621",
+      "model_path": "trained_models/a619dfce-fcea-4e83-8e63-3e52998df621/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "lengthscales": [
+          [
+            0.5615023545174573,
+            0.40328567186738873,
+            0.7859373854160797,
+            1.0550718619208466
+          ]
+        ],
+        "kernel_type": "RBFKernel",
+        "noise_variance": 0.02677974829958434,
+        "mean_constant": 0.16525621479104494,
+        "mean_type": "ConstantMean",
+        "outcome_means": [
+          [
+            -8.425044277140663e-16
+          ]
+        ],
+        "outcome_stdvs": [
+          [
+            1.0001850309942737
+          ]
+        ],
+        "target_dimension": 1,
+        "outcome_transform": true,
+        "n_parameters": 9
+      },
+      "registered_at": "2025-07-16T16:52:01.468401",
+      "file_exists": true
+    },
+    "fefe476f-bd23-46d6-8105-d029975a1b65": {
+      "model_id": "fefe476f-bd23-46d6-8105-d029975a1b65",
+      "model_name": "gp_model_fefe476f-bd23-46d6-8105-d029975a1b65",
+      "model_path": "trained_models/fefe476f-bd23-46d6-8105-d029975a1b65/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "lengthscales": [
+          [
+            0.5615023545174573,
+            0.40328567186738873,
+            0.7859373854160797,
+            1.0550718619208466
+          ]
+        ],
+        "kernel_type": "RBFKernel",
+        "noise_variance": 0.02677974829958434,
+        "mean_constant": 0.16525621479104494,
+        "mean_type": "ConstantMean",
+        "outcome_means": [
+          [
+            -8.425044277140663e-16
+          ]
+        ],
+        "outcome_stdvs": [
+          [
+            1.0001850309942737
+          ]
+        ],
+        "target_dimension": 1,
+        "outcome_transform": true,
+        "n_parameters": 9
+      },
+      "registered_at": "2025-07-16T18:32:46.670177",
+      "file_exists": true
+    },
+    "49f44c85-86e1-410c-a2cc-efef41619b7b": {
+      "model_id": "49f44c85-86e1-410c-a2cc-efef41619b7b",
+      "model_name": "gp_model_49f44c85-86e1-410c-a2cc-efef41619b7b",
+      "model_path": "trained_models/49f44c85-86e1-410c-a2cc-efef41619b7b/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "lengthscales": [
+          [
+            0.5615023545174573,
+            0.40328567186738873,
+            0.7859373854160797,
+            1.0550718619208466
+          ]
+        ],
+        "kernel_type": "RBFKernel",
+        "noise_variance": 0.02677974829958434,
+        "mean_constant": 0.16525621479104494,
+        "mean_type": "ConstantMean",
+        "outcome_means": [
+          [
+            -8.425044277140663e-16
+          ]
+        ],
+        "outcome_stdvs": [
+          [
+            1.0001850309942737
+          ]
+        ],
+        "target_dimension": 1,
+        "outcome_transform": true,
+        "n_parameters": 9
+      },
+      "registered_at": "2025-07-17T02:06:49.667214",
+      "file_exists": true
+    },
+    "20632ec8-afbe-4bf1-83ce-c4d05242d2e2": {
+      "model_id": "20632ec8-afbe-4bf1-83ce-c4d05242d2e2",
+      "model_name": "gp_model_20632ec8-afbe-4bf1-83ce-c4d05242d2e2",
+      "model_path": "trained_models/20632ec8-afbe-4bf1-83ce-c4d05242d2e2/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "lengthscales": [
+          [
+            0.5615023545174573,
+            0.40328567186738873,
+            0.7859373854160797,
+            1.0550718619208466
+          ]
+        ],
+        "kernel_type": "RBFKernel",
+        "noise_variance": 0.02677974829958434,
+        "mean_constant": 0.16525621479104494,
+        "mean_type": "ConstantMean",
+        "outcome_means": [
+          [
+            -8.425044277140663e-16
+          ]
+        ],
+        "outcome_stdvs": [
+          [
+            1.0001850309942737
+          ]
+        ],
+        "target_dimension": 1,
+        "outcome_transform": true,
+        "n_parameters": 9
+      },
+      "registered_at": "2025-07-17T02:20:23.012960",
+      "file_exists": true
+    },
+    "e3cc1ba2-94da-4c2c-bd0c-d61d5ae1090d": {
+      "model_id": "e3cc1ba2-94da-4c2c-bd0c-d61d5ae1090d",
+      "model_name": "gp_model_e3cc1ba2-94da-4c2c-bd0c-d61d5ae1090d",
+      "model_path": "trained_models/e3cc1ba2-94da-4c2c-bd0c-d61d5ae1090d/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "lengthscales": [
+          [
+            0.5615023545174573,
+            0.40328567186738873,
+            0.7859373854160797,
+            1.0550718619208466
+          ]
+        ],
+        "kernel_type": "RBFKernel",
+        "noise_variance": 0.02677974829958434,
+        "mean_constant": 0.16525621479104494,
+        "mean_type": "ConstantMean",
+        "outcome_means": [
+          [
+            -8.425044277140663e-16
+          ]
+        ],
+        "outcome_stdvs": [
+          [
+            1.0001850309942737
+          ]
+        ],
+        "target_dimension": 1,
+        "outcome_transform": true,
+        "n_parameters": 9
+      },
+      "registered_at": "2025-07-17T02:23:49.769813",
+      "file_exists": true
+    },
+    "a52880e1-763b-4089-97e4-5edc2ac2ff56": {
+      "model_id": "a52880e1-763b-4089-97e4-5edc2ac2ff56",
+      "model_name": "gp_model_a52880e1-763b-4089-97e4-5edc2ac2ff56",
+      "model_path": "trained_models/a52880e1-763b-4089-97e4-5edc2ac2ff56/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "lengthscales": [
+          [
+            0.5615023545174573,
+            0.40328567186738873,
+            0.7859373854160797,
+            1.0550718619208466
+          ]
+        ],
+        "kernel_type": "RBFKernel",
+        "noise_variance": 0.02677974829958434,
+        "mean_constant": 0.16525621479104494,
+        "mean_type": "ConstantMean",
+        "outcome_means": [
+          [
+            -8.425044277140663e-16
+          ]
+        ],
+        "outcome_stdvs": [
+          [
+            1.0001850309942737
+          ]
+        ],
+        "target_dimension": 1,
+        "outcome_transform": true,
+        "n_parameters": 9
+      },
+      "registered_at": "2025-07-17T02:29:11.840718",
+      "file_exists": true
+    },
+    "1bcaa3c9-764b-49ca-ac3b-7bd8563f65ff": {
+      "model_id": "1bcaa3c9-764b-49ca-ac3b-7bd8563f65ff",
+      "model_name": "gp_model_1bcaa3c9-764b-49ca-ac3b-7bd8563f65ff",
+      "model_path": "trained_models/1bcaa3c9-764b-49ca-ac3b-7bd8563f65ff/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "lengthscales": [
+          [
+            0.5615023545174573,
+            0.40328567186738873,
+            0.7859373854160797,
+            1.0550718619208466
+          ]
+        ],
+        "kernel_type": "RBFKernel",
+        "noise_variance": 0.02677974829958434,
+        "mean_constant": 0.16525621479104494,
+        "mean_type": "ConstantMean",
+        "outcome_means": [
+          [
+            -8.425044277140663e-16
+          ]
+        ],
+        "outcome_stdvs": [
+          [
+            1.0001850309942737
+          ]
+        ],
+        "target_dimension": 1,
+        "outcome_transform": true,
+        "n_parameters": 9
+      },
+      "registered_at": "2025-07-17T02:32:08.078379",
+      "file_exists": true
+    },
+    "a288c914-93ab-49dd-aab0-9af86382c076": {
+      "model_id": "a288c914-93ab-49dd-aab0-9af86382c076",
+      "model_name": "gp_model_a288c914-93ab-49dd-aab0-9af86382c076",
+      "model_path": "trained_models/a288c914-93ab-49dd-aab0-9af86382c076/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "lengthscales": [
+          [
+            0.5615023545174573,
+            0.40328567186738873,
+            0.7859373854160797,
+            1.0550718619208466
+          ]
+        ],
+        "kernel_type": "RBFKernel",
+        "noise_variance": 0.02677974829958434,
+        "mean_constant": 0.16525621479104494,
+        "mean_type": "ConstantMean",
+        "outcome_means": [
+          [
+            -8.425044277140663e-16
+          ]
+        ],
+        "outcome_stdvs": [
+          [
+            1.0001850309942737
+          ]
+        ],
+        "target_dimension": 1,
+        "outcome_transform": true,
+        "n_parameters": 9
+      },
+      "registered_at": "2025-07-17T02:44:14.199868",
+      "file_exists": true
+    },
+    "fa5ef2d3-334b-4904-9e68-86819ff6dd81": {
+      "model_id": "fa5ef2d3-334b-4904-9e68-86819ff6dd81",
+      "model_name": "gp_model_fa5ef2d3-334b-4904-9e68-86819ff6dd81",
+      "model_path": "trained_models/fa5ef2d3-334b-4904-9e68-86819ff6dd81/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "lengthscales": [
+          [
+            0.5615023545174573,
+            0.40328567186738873,
+            0.7859373854160797,
+            1.0550718619208466
+          ]
+        ],
+        "kernel_type": "RBFKernel",
+        "noise_variance": 0.02677974829958434,
+        "mean_constant": 0.16525621479104494,
+        "mean_type": "ConstantMean",
+        "outcome_means": [
+          [
+            -8.425044277140663e-16
+          ]
+        ],
+        "outcome_stdvs": [
+          [
+            1.0001850309942737
+          ]
+        ],
+        "target_dimension": 1,
+        "outcome_transform": true,
+        "n_parameters": 9
+      },
+      "registered_at": "2025-07-17T02:48:37.267484",
+      "file_exists": true
+    },
+    "759f8445-0d99-41c1-92f3-369b7c7b3c29": {
+      "model_id": "759f8445-0d99-41c1-92f3-369b7c7b3c29",
+      "model_name": "gp_model_759f8445-0d99-41c1-92f3-369b7c7b3c29",
+      "model_path": "trained_models/759f8445-0d99-41c1-92f3-369b7c7b3c29/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "lengthscales": [
+          [
+            0.5615023545174573,
+            0.40328567186738873,
+            0.7859373854160797,
+            1.0550718619208466
+          ]
+        ],
+        "kernel_type": "RBFKernel",
+        "noise_variance": 0.02677974829958434,
+        "mean_constant": 0.16525621479104494,
+        "mean_type": "ConstantMean",
+        "outcome_means": [
+          [
+            -8.425044277140663e-16
+          ]
+        ],
+        "outcome_stdvs": [
+          [
+            1.0001850309942737
+          ]
+        ],
+        "target_dimension": 1,
+        "outcome_transform": true,
+        "n_parameters": 9
+      },
+      "registered_at": "2025-07-17T02:58:49.663657",
+      "file_exists": true
+    },
+    "9aac6257-f4bb-43d7-972b-731b801c1ba5": {
+      "model_id": "9aac6257-f4bb-43d7-972b-731b801c1ba5",
+      "model_name": "gp_model_9aac6257-f4bb-43d7-972b-731b801c1ba5",
+      "model_path": "trained_models/9aac6257-f4bb-43d7-972b-731b801c1ba5/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "lengthscales": [
+          [
+            0.5615023545174573,
+            0.40328567186738873,
+            0.7859373854160797,
+            1.0550718619208466
+          ]
+        ],
+        "kernel_type": "RBFKernel",
+        "noise_variance": 0.02677974829958434,
+        "mean_constant": 0.16525621479104494,
+        "mean_type": "ConstantMean",
+        "outcome_means": [
+          [
+            -8.425044277140663e-16
+          ]
+        ],
+        "outcome_stdvs": [
+          [
+            1.0001850309942737
+          ]
+        ],
+        "target_dimension": 1,
+        "outcome_transform": true,
+        "n_parameters": 9
+      },
+      "registered_at": "2025-07-17T03:09:16.616482",
+      "file_exists": true
+    },
+    "d4674c2b-08eb-4e4a-bde6-ebbccdf8cfef": {
+      "model_id": "d4674c2b-08eb-4e4a-bde6-ebbccdf8cfef",
+      "model_name": "gp_model_d4674c2b-08eb-4e4a-bde6-ebbccdf8cfef",
+      "model_path": "trained_models/d4674c2b-08eb-4e4a-bde6-ebbccdf8cfef/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "lengthscales": [
+          [
+            0.5615023545174573,
+            0.40328567186738873,
+            0.7859373854160797,
+            1.0550718619208466
+          ]
+        ],
+        "kernel_type": "RBFKernel",
+        "noise_variance": 0.02677974829958434,
+        "mean_constant": 0.16525621479104494,
+        "mean_type": "ConstantMean",
+        "outcome_means": [
+          [
+            -8.425044277140663e-16
+          ]
+        ],
+        "outcome_stdvs": [
+          [
+            1.0001850309942737
+          ]
+        ],
+        "target_dimension": 1,
+        "outcome_transform": true,
+        "n_parameters": 9
+      },
+      "registered_at": "2025-07-17T03:14:21.959411",
+      "file_exists": true
+    },
+    "52232f6c-3690-4b1d-942b-47ec03fffe7c": {
+      "model_id": "52232f6c-3690-4b1d-942b-47ec03fffe7c",
+      "model_name": "gp_model_52232f6c-3690-4b1d-942b-47ec03fffe7c",
+      "model_path": "trained_models/52232f6c-3690-4b1d-942b-47ec03fffe7c/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "lengthscales": [
+          [
+            0.5615023545174573,
+            0.40328567186738873,
+            0.7859373854160797,
+            1.0550718619208466
+          ]
+        ],
+        "kernel_type": "RBFKernel",
+        "noise_variance": 0.02677974829958434,
+        "mean_constant": 0.16525621479104494,
+        "mean_type": "ConstantMean",
+        "outcome_means": [
+          [
+            -8.425044277140663e-16
+          ]
+        ],
+        "outcome_stdvs": [
+          [
+            1.0001850309942737
+          ]
+        ],
+        "target_dimension": 1,
+        "outcome_transform": true,
+        "n_parameters": 9
+      },
+      "registered_at": "2025-07-17T03:20:27.906005",
+      "file_exists": true
+    },
+    "72501d7d-ea1f-43b9-b6b4-4f3f1e3d804c": {
+      "model_id": "72501d7d-ea1f-43b9-b6b4-4f3f1e3d804c",
+      "model_name": "gp_model_72501d7d-ea1f-43b9-b6b4-4f3f1e3d804c",
+      "model_path": "trained_models/72501d7d-ea1f-43b9-b6b4-4f3f1e3d804c/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "lengthscales": [
+          [
+            0.5615023545174573,
+            0.40328567186738873,
+            0.7859373854160797,
+            1.0550718619208466
+          ]
+        ],
+        "kernel_type": "RBFKernel",
+        "noise_variance": 0.02677974829958434,
+        "mean_constant": 0.16525621479104494,
+        "mean_type": "ConstantMean",
+        "outcome_means": [
+          [
+            -8.425044277140663e-16
+          ]
+        ],
+        "outcome_stdvs": [
+          [
+            1.0001850309942737
+          ]
+        ],
+        "target_dimension": 1,
+        "outcome_transform": true,
+        "n_parameters": 9
+      },
+      "registered_at": "2025-07-17T03:57:33.582736",
+      "file_exists": true
+    },
+    "d8ba2ae0-dcb8-4aea-b439-66d8a9e948df": {
+      "model_id": "d8ba2ae0-dcb8-4aea-b439-66d8a9e948df",
+      "model_name": "gp_model_d8ba2ae0-dcb8-4aea-b439-66d8a9e948df",
+      "model_path": "trained_models/d8ba2ae0-dcb8-4aea-b439-66d8a9e948df/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "lengthscales": [
+          [
+            0.5615023545174573,
+            0.40328567186738873,
+            0.7859373854160797,
+            1.0550718619208466
+          ]
+        ],
+        "kernel_type": "RBFKernel",
+        "noise_variance": 0.02677974829958434,
+        "mean_constant": 0.16525621479104494,
+        "mean_type": "ConstantMean",
+        "outcome_means": [
+          [
+            -8.425044277140663e-16
+          ]
+        ],
+        "outcome_stdvs": [
+          [
+            1.0001850309942737
+          ]
+        ],
+        "target_dimension": 1,
+        "outcome_transform": true,
+        "n_parameters": 9
+      },
+      "registered_at": "2025-07-17T04:23:45.932543",
+      "file_exists": true
+    }
+  },
+  "created_at": "2025-07-15T12:40:09.021275",
+  "last_updated": "2025-07-17T04:23:45.932563"
+}

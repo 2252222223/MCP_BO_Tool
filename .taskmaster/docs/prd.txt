@@ -1,0 +1,79 @@
+# 主动学习 MCP 工具 PRD
+
+## 1. 概要
+开发一个基于 **gptorch** 的主动学习 (Active Learning) MCP 工具，包含：
+1. **训练模块**：支持单目标/多目标高斯过程（GP）建模与贝叶斯优化。
+2. **预测模块**：加载模型进行预测服务（CLI/REST）。
+3. **主动学习模块**：基于训练好的 GP 与采集函数推荐下一批采样点。
+
+## 2. 详细功能
+| 编号 | 功能块 | 需求描述 |
+|------|--------|----------|
+| F1 | 数据校验与预处理 | 缺失值、类型、范围检查；数值归一化、类别编码 |
+| F2 | 特征工程 | 可选：交互特征、降维、One-Hot 等 |
+| F3 | GP 训练 (SO/MO) | • 选择核函数、超参优化<br>• 交叉验证、早停<br>• 超参搜索 (调用 `hyperparameter_optimizer`) |
+| F4 | 模型持久化 | `torch.save` / `pickle`；版本管理；兼容旧 XGBoost 工具格式 |
+| F5 | 预测服务 | CLI `predict` 命令；FastAPI `/predict` 端点 |
+| F6 | 主动学习推荐 | 采集函数：EI、UCB、PI、qEHVI 等；`ActiveLearner.recommend()` |
+| F7 | 监控与可视化 | 训练曲线、Pareto 前沿 (MO) 绘制；可视化仪表盘 |
+| F8 | 报告生成 | HTML/PDF 学术报告自动化 |
+
+## 3. 技术栈 & 关键库
+- Python ≥3.9
+- gptorch, torch, numpy, pandas, scikit-learn
+- fastapi, uvicorn, matplotlib/plotly, dash 或 streamlit
+
+## 4. 目录 / 模块设计
+```
+mcp_gp_tool/
+ ├── core/                # 训练、主动学习核心
+ ├── api/                 # FastAPI 服务
+ ├── data/                # 示例数据集
+ ├── models/              # 保存模型
+ ├── utils/               # 公共工具
+ └── tests/               # 单元 & 集成测试
+```
+
+## 5. 开发里程碑
+| 里程碑 | 交付物 | 预计耗时 |
+|--------|--------|---------|
+| M1 | 项目骨架 + 依赖环境 | 1 d |
+| M2 | 单目标 GP 训练 MVP | 3 d |
+| M3 | 预测服务可用 | 2 d |
+| M4 | 主动学习推荐 (EI/UCB) | 4 d |
+| M5 | 多目标 GP + qEHVI | 4 d |
+| M6 | 可视化 & 报告 | 3 d |
+| M7 | 完整测试 & 文档 | 2 d |
+
+## 6. 现有参考代码位置
+以下文件位于 `src/mcp_xgboost_and_gp_tool/`，可复用逻辑与实现模式：
+- `Bo_api/AcquctionFunction.py` – 采集函数 Demo
+- `Bo_api/Base.py` – BO 主循环示例
+- `Bo_api/Bo_api_val.py` – 主动学习 Demo 调度
+- `training.py` – 训练流程、参数解析
+- `prediction.py` – 预测接口和异常处理
+- `model_manager.py` – 模型存取逻辑
+- `hyperparameter_optimizer.py` – 超参数搜索示例
+- `cross_validation.py` – 交叉验证工具
+- `training_monitor.py` / `visualization_generator.py` – 训练监控与图表
+
+## 7. 约束
+1. 尽量复用现有实现，减少重复造轮子。
+2. 保持代码结构与 XGBoost 工具相似，便于维护与扩展。
+3. 编写单元测试覆盖核心逻辑。
+
+## 8. 关键术语
+- **SO**：Single-Objective
+- **MO**：Multi-Objective
+- **EI**：Expected Improvement
+- **UCB**：Upper Confidence Bound
+- **PI**：Probability of Improvement
+- **qEHVI**：批量高维体积改进
+
+## 9. 风险 & 依赖
+- gptorch 多目标支持稳定性
+- 采样点维度过高导致模型训练耗时
+- fastapi 部署与模型加载内存占用
+
+---
+文档完毕。 

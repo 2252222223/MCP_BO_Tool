@@ -1,0 +1,10 @@
+Feature-Target Association Analysis
+Target: target_2 (regression)
+==================================================
+
+CATEGORICAL FEATURES:
+------------------------------
+cat_feat:
+  Method: correlation_ratio
+  Association: 0.6143
+

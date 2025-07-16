@@ -1,0 +1,16 @@
+Feature-Target Correlation Analysis
+Target: target (regression)
+==================================================
+
+CONTINUOUS FEATURES:
+------------------------------
+feature_2:
+  Method: pearson
+  Correlation: 0.8231
+  Strength: 0.8231
+
+feature_1:
+  Method: pearson
+  Correlation: 0.6352
+  Strength: 0.6352
+
