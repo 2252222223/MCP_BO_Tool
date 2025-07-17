@@ -2316,6 +2316,10 @@ This report documents a comprehensive machine learning prediction experiment con
         
         md_content += "### Feature Values and Predictions\n\n"
         
+        # Check if confidence intervals are available (for GP models)
+        confidence_intervals = results.get('confidence_intervals')
+        has_intervals = confidence_intervals is not None and confidence_intervals.get('lower_bound') is not None
+        
         # Create table header
         md_content += "| Sample | "
         for fname in feature_cols:
@@ -2323,7 +2327,10 @@ This report documents a comprehensive machine learning prediction experiment con
         if len(feature_names) > 4:
             md_content += "... | "
         prediction_label = "Prediction" + ("s" if num_targets > 1 else "")
-        md_content += f"{prediction_label} | Confidence |\n"
+        if has_intervals:
+            md_content += f"{prediction_label} | 95% Confidence Interval |\n"
+        else:
+            md_content += f"{prediction_label} | Confidence |\n"
         
         # Create separator
         md_content += "|--------|"
@@ -2331,7 +2338,10 @@ This report documents a comprehensive machine learning prediction experiment con
             md_content += "--------|"
         if len(feature_names) > 4:
             md_content += "-----|"
-        md_content += "-----------|----------|\n"
+        if has_intervals:
+            md_content += "-----------|------------------------|\n"
+        else:
+            md_content += "-----------|----------|\n"
         
         # Add data rows
         for i in range(max_samples_to_show):
@@ -2396,12 +2406,36 @@ This report documents a comprehensive machine learning prediction experiment con
                         pred_str = str(pred)
             md_content += f" {pred_str} |"
             
-            # Add confidence
-            if isinstance(conf, (list, np.ndarray)):
-                conf_str = f"{conf[0]:.3f}" if len(conf) > 0 else "N/A"
+            # Add confidence or confidence interval
+            if has_intervals:
+                # Display confidence interval for GP models
+                lower_bounds = confidence_intervals.get('lower_bound', [])
+                upper_bounds = confidence_intervals.get('upper_bound', [])
+                
+                if i < len(lower_bounds) and i < len(upper_bounds):
+                    lower = lower_bounds[i]
+                    upper = upper_bounds[i]
+                    
+                    if isinstance(lower, (list, np.ndarray)) and isinstance(upper, (list, np.ndarray)):
+                        # Multi-target case
+                        interval_parts = []
+                        for j in range(min(len(lower), len(upper))):
+                            interval_parts.append(f"[{lower[j]:.3f}, {upper[j]:.3f}]")
+                        interval_str = "; ".join(interval_parts)
+                    else:
+                        # Single target case
+                        interval_str = f"[{lower:.3f}, {upper:.3f}]"
+                else:
+                    interval_str = "N/A"
+                    
+                md_content += f" {interval_str} |\n"
             else:
-                conf_str = f"{conf:.3f}"
-            md_content += f" {conf_str} |\n"
+                # Display traditional confidence score
+                if isinstance(conf, (list, np.ndarray)):
+                    conf_str = f"{conf[0]:.3f}" if len(conf) > 0 else "N/A"
+                else:
+                    conf_str = f"{conf:.3f}"
+                md_content += f" {conf_str} |\n"
         
         if len(predictions_list) > max_samples_to_show:
             md_content += f"\n*Showing {max_samples_to_show} of {len(predictions_list)} total predictions.*\n"
@@ -2412,20 +2446,42 @@ This report documents a comprehensive machine learning prediction experiment con
         else:
             md_content += "- **Prediction Values**: Class labels or probabilities for classification\n"
         
-        md_content += "- **Confidence Scores**: Range from 0.0 (low confidence) to 1.0 (high confidence)\n"
-        md_content += "  - **≥0.8**: High confidence - Very reliable predictions\n"
-        md_content += "  - **0.5-0.8**: Medium confidence - Moderately reliable\n"
-        md_content += "  - **<0.5**: Low confidence - Review recommended\n"
+        if has_intervals:
+            md_content += "- **95% Confidence Interval**: [Lower Bound, Upper Bound] representing prediction uncertainty\n"
+            md_content += "  - **Narrow intervals**: High model certainty, reliable predictions\n"
+            md_content += "  - **Wide intervals**: High model uncertainty, cautious interpretation recommended\n"
+            md_content += "  - **Coverage**: 95% of true values are expected to fall within these intervals\n"
+        else:
+            md_content += "- **Confidence Scores**: Range from 0.0 (low confidence) to 1.0 (high confidence)\n"
+            md_content += "  - **≥0.8**: High confidence - Very reliable predictions\n"
+            md_content += "  - **0.5-0.8**: Medium confidence - Moderately reliable\n"
+            md_content += "  - **<0.5**: Low confidence - Review recommended\n"
         
-        # Add confidence analysis if available
-        if results.get('confidence_scores'):
+        # Add uncertainty analysis if available
+        if results.get('confidence_scores') or has_intervals:
             next_section_num = 5
-            md_content += f"\n\n---\n\n## {next_section_num}. Confidence Analysis\n\n"
+            if has_intervals:
+                md_content += f"\n\n---\n\n## {next_section_num}. Uncertainty Analysis\n\n"
+            else:
+                md_content += f"\n\n---\n\n## {next_section_num}. Confidence Analysis\n\n"
             
-            # Add confidence calculation methodology
-            md_content += f"### {next_section_num}.1 Confidence Calculation Method\n\n"
+            # Add uncertainty/confidence calculation methodology
+            md_content += f"### {next_section_num}.1 Uncertainty Quantification Method\n\n"
             
-            if task_type == 'classification':
+            if has_intervals and task_type == 'regression':
+                md_content += "**Gaussian Process Uncertainty Quantification:**\n"
+                md_content += "- **Method**: Bayesian posterior distribution with mean ± 2×standard deviation\n"
+                md_content += "- **Formula**: `CI = [μ - 2σ, μ + 2σ]` where μ=mean, σ=predictive std\n"
+                md_content += "- **Coverage**: ~95% confidence interval (assuming Gaussian posterior)\n"
+                md_content += "- **Scale**: Intervals are transformed to original data scale for interpretation\n"
+                md_content += "- **Uncertainty Sources**: Captures both epistemic (model) and aleatoric (data) uncertainty\n\n"
+                
+                md_content += "**Technical Details:**\n"
+                md_content += "- **Epistemic Uncertainty**: Model parameter uncertainty (reducible with more data)\n"
+                md_content += "- **Aleatoric Uncertainty**: Inherent data noise (irreducible)\n"
+                md_content += "- **Predictive Variance**: σ² combines both uncertainty sources\n"
+                md_content += "- **Confidence Intervals**: Provide intuitive uncertainty bounds in original units\n\n"
+            elif task_type == 'classification':
                 md_content += "**Classification Confidence Calculation:**\n"
                 md_content += "- **Method**: Maximum class probability from model predictions\n"
                 md_content += "- **Formula**: `confidence = max(class_probabilities)`\n"
@@ -2433,24 +2489,68 @@ This report documents a comprehensive machine learning prediction experiment con
                 md_content += "- **Interpretation**: Higher values mean the model is more confident about the predicted class\n\n"
             else:
                 md_content += "**Regression Confidence Calculation:**\n"
-                md_content += "- **Primary Method**: Predictive variance from Gaussian Process posterior distribution\n"
+                md_content += "- **Method**: Predictive variance-based confidence scoring\n"
                 md_content += "- **Formula**: `confidence = 1 / (1 + predictive_variance)`\n"
                 md_content += "- **Range**: 0-1, where higher values indicate more confident predictions\n"
-                md_content += "- **Multi-target Handling**: For models with multiple targets, confidence is averaged across all targets\n"
-                md_content += "- **Uncertainty Quantification**: GP naturally provides principled uncertainty estimates\n\n"
-                
-                md_content += "**Technical Details:**\n"
-                md_content += "- Gaussian Process provides both mean prediction and variance estimate\n"
-                md_content += "- Predictive variance quantifies model uncertainty at each point\n"
-                md_content += "- Low variance → High confidence (model is certain)\n"
-                md_content += "- High variance → Low confidence (model is uncertain)\n\n"
+                md_content += "- **Multi-target Handling**: For models with multiple targets, confidence is averaged across all targets\n\n"
             
-            md_content += f"### {next_section_num}.2 Confidence Statistics\n\n"
-            confidence_stats = self._analyze_confidence_scores(results['confidence_scores'])
-            md_content += f"**Mean Confidence:** {confidence_stats['mean']:.3f}  \n"
-            md_content += f"**Standard Deviation:** {confidence_stats['std']:.3f}  \n"
-            md_content += f"**Min Confidence:** {confidence_stats['min']:.3f}  \n"
-            md_content += f"**Max Confidence:** {confidence_stats['max']:.3f}  \n\n"
+            md_content += f"### {next_section_num}.2 "
+            if has_intervals:
+                md_content += "Uncertainty Statistics\n\n"
+                
+                # Analyze confidence intervals if available
+                if confidence_intervals:
+                    lower_bounds = confidence_intervals.get('lower_bound', [])
+                    upper_bounds = confidence_intervals.get('upper_bound', [])
+                    
+                    if lower_bounds and upper_bounds:
+                        # Calculate interval widths
+                        if isinstance(lower_bounds[0], (list, np.ndarray)):
+                            # Multi-target case
+                            interval_widths = []
+                            for i in range(len(lower_bounds)):
+                                if i < len(upper_bounds):
+                                    width = np.mean([upper_bounds[i][j] - lower_bounds[i][j] 
+                                                   for j in range(min(len(upper_bounds[i]), len(lower_bounds[i])))])
+                                    interval_widths.append(width)
+                        else:
+                            # Single target case
+                            interval_widths = [upper_bounds[i] - lower_bounds[i] 
+                                             for i in range(min(len(upper_bounds), len(lower_bounds)))]
+                        
+                        if interval_widths:
+                            width_stats = {
+                                'mean': float(np.mean(interval_widths)),
+                                'std': float(np.std(interval_widths)),
+                                'min': float(np.min(interval_widths)),
+                                'max': float(np.max(interval_widths))
+                            }
+                            
+                            md_content += f"**Mean Interval Width:** {width_stats['mean']:.3f}  \n"
+                            md_content += f"**Std of Interval Widths:** {width_stats['std']:.3f}  \n"
+                            md_content += f"**Min Interval Width:** {width_stats['min']:.3f}  \n"
+                            md_content += f"**Max Interval Width:** {width_stats['max']:.3f}  \n\n"
+                            
+                            md_content += "**Interval Width Interpretation:**\n"
+                            md_content += f"- Narrow intervals (< {width_stats['mean'] - width_stats['std']:.3f}): High certainty predictions\n"
+                            md_content += f"- Medium intervals ({width_stats['mean'] - width_stats['std']:.3f} - {width_stats['mean'] + width_stats['std']:.3f}): Moderate uncertainty\n"
+                            md_content += f"- Wide intervals (> {width_stats['mean'] + width_stats['std']:.3f}): High uncertainty predictions\n\n"
+                
+                # Also show confidence statistics if available
+                if results.get('confidence_scores'):
+                    confidence_stats = self._analyze_confidence_scores(results['confidence_scores'])
+                    md_content += "**Confidence Score Statistics:**\n"
+                    md_content += f"**Mean Confidence:** {confidence_stats['mean']:.3f}  \n"
+                    md_content += f"**Standard Deviation:** {confidence_stats['std']:.3f}  \n"
+                    md_content += f"**Min Confidence:** {confidence_stats['min']:.3f}  \n"
+                    md_content += f"**Max Confidence:** {confidence_stats['max']:.3f}  \n\n"
+            else:
+                md_content += "Confidence Statistics\n\n"
+                confidence_stats = self._analyze_confidence_scores(results['confidence_scores'])
+                md_content += f"**Mean Confidence:** {confidence_stats['mean']:.3f}  \n"
+                md_content += f"**Standard Deviation:** {confidence_stats['std']:.3f}  \n"
+                md_content += f"**Min Confidence:** {confidence_stats['min']:.3f}  \n"
+                md_content += f"**Max Confidence:** {confidence_stats['max']:.3f}  \n\n"
             
             md_content += f"### {next_section_num}.3 Confidence Distribution\n\n"
             md_content += "| Confidence Level | Count | Percentage | Description |\n"
@@ -2459,24 +2559,48 @@ This report documents a comprehensive machine learning prediction experiment con
             md_content += f"| Medium (0.5-0.8) | {confidence_stats['medium_count']} | {confidence_stats['medium_pct']:.1f}% | Moderately reliable predictions |\n"
             md_content += f"| Low (<0.5) | {confidence_stats['low_count']} | {confidence_stats['low_pct']:.1f}% | Uncertain predictions - review recommended |\n\n"
             
-            md_content += f"### {next_section_num}.4 Confidence Interpretation Guide\n\n"
-            if task_type == 'classification':
-                md_content += "**For Classification Models:**\n"
-                md_content += "- **High Confidence (≥0.8)**: Strong certainty in predicted class\n"
-                md_content += "- **Medium Confidence (0.5-0.8)**: Moderate certainty, acceptable for most applications\n"
-                md_content += "- **Low Confidence (<0.5)**: Uncertain prediction, consider:\n"
-                md_content += "  - Reviewing input features for anomalies\n"
-                md_content += "  - Gathering more training data for similar cases\n"
-                md_content += "  - Using ensemble of multiple models\n\n"
-            else:
-                md_content += "**For Gaussian Process Models:**\n"
-                md_content += "- **High Confidence (≥0.8)**: Low predictive variance, model is certain about predictions\n"
-                md_content += "- **Medium Confidence (0.5-0.8)**: Moderate predictive variance, reliable for most applications\n"
-                md_content += "- **Low Confidence (<0.5)**: High predictive variance, may indicate:\n"
-                md_content += "  - Input data far from training distribution\n"
+            md_content += f"### {next_section_num}."
+            if has_intervals:
+                md_content += "4 Uncertainty Interpretation Guide\n\n"
+                md_content += "**For Gaussian Process Models with Confidence Intervals:**\n"
+                md_content += "- **Narrow Intervals**: Low predictive uncertainty, high model confidence\n"
+                md_content += "  - Model has sufficient training data in local region\n"
+                md_content += "  - Predictions are well-supported by observed data\n"
+                md_content += "  - Lower risk for decision-making\n\n"
+                md_content += "- **Medium Intervals**: Moderate predictive uncertainty\n"
+                md_content += "  - Acceptable for most practical applications\n"
+                md_content += "  - Consider interval width relative to practical significance\n"
+                md_content += "  - May benefit from additional training data\n\n"
+                md_content += "- **Wide Intervals**: High predictive uncertainty, interpret with caution\n"
+                md_content += "  - Input data may be far from training distribution\n"
                 md_content += "  - Sparse training data in local regions\n"
+                md_content += "  - Model extrapolating beyond known regions\n"
                 md_content += "  - High observation noise in the data\n"
-                md_content += "  - Model extrapolating beyond known regions\n\n"
+                md_content += "  - Consider gathering more training data or using alternative approaches\n\n"
+                md_content += "**Practical Decision Making:**\n"
+                md_content += "- Use interval width to assess prediction reliability\n"
+                md_content += "- Consider worst-case scenarios within the interval bounds\n"
+                md_content += "- Narrow intervals support confident decision-making\n"
+                md_content += "- Wide intervals suggest need for additional information or conservative approaches\n\n"
+            else:
+                md_content += "4 Confidence Interpretation Guide\n\n"
+                if task_type == 'classification':
+                    md_content += "**For Classification Models:**\n"
+                    md_content += "- **High Confidence (≥0.8)**: Strong certainty in predicted class\n"
+                    md_content += "- **Medium Confidence (0.5-0.8)**: Moderate certainty, acceptable for most applications\n"
+                    md_content += "- **Low Confidence (<0.5)**: Uncertain prediction, consider:\n"
+                    md_content += "  - Reviewing input features for anomalies\n"
+                    md_content += "  - Gathering more training data for similar cases\n"
+                    md_content += "  - Using ensemble of multiple models\n\n"
+                else:
+                    md_content += "**For Gaussian Process Models:**\n"
+                    md_content += "- **High Confidence (≥0.8)**: Low predictive variance, model is certain about predictions\n"
+                    md_content += "- **Medium Confidence (0.5-0.8)**: Moderate predictive variance, reliable for most applications\n"
+                    md_content += "- **Low Confidence (<0.5)**: High predictive variance, may indicate:\n"
+                    md_content += "  - Input data far from training distribution\n"
+                    md_content += "  - Sparse training data in local regions\n"
+                    md_content += "  - High observation noise in the data\n"
+                    md_content += "  - Model extrapolating beyond known regions\n\n"
         
         # Add footer
         md_content += f"\n\n---\n\n*Report generated on {timestamp}*\n"

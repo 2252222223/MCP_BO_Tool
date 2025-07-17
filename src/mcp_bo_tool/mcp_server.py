@@ -316,8 +316,10 @@ async def delete_model(model_id: str) -> Dict[str, Any]:
 
 def test_predict_from_values():
     result = asyncio.run(predict_from_values(
-        model_id="12f32936-209d-4c23-9942-0a2efdf1d231",
-        feature_values=[35,80,130,80],
+        model_id="7a478dd0-0a43-4407-956e-3bdfa891a827",
+        feature_values=[[35,80,130,80],
+        [20,35,110,2100],
+        [30,75,105,1600]],
         ))
     print(result)
 

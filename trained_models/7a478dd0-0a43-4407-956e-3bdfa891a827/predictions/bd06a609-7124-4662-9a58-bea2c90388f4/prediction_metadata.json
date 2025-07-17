@@ -1,0 +1,92 @@
+{
+  "model_id": "7a478dd0-0a43-4407-956e-3bdfa891a827",
+  "task_type": "regression",
+  "is_batch": true,
+  "predictions": [
+    [
+      0.7381251348386442
+    ],
+    [
+      0.2930198871861056
+    ]
+  ],
+  "raw_predictions": [
+    95.95751907413589,
+    93.90044777468948
+  ],
+  "confidence_scores": [
+    0.5753325695349508,
+    0.7733833098083425
+  ],
+  "label_mapping": null,
+  "error_occurred": false,
+  "error_message": null,
+  "prediction_id": "bd06a609-7124-4662-9a58-bea2c90388f4",
+  "prediction_metadata": {
+    "prediction_timestamp": "2025-07-17T08:07:42.699472",
+    "feature_names": [
+      "layer_thickness",
+      "hatch_distance",
+      "laser_power",
+      "laser_velocity"
+    ],
+    "feature_values": [
+      [
+        -0.7923157956280295,
+        1.6103631919601444,
+        0.019436953831012495,
+        -3.0382968217577457
+      ],
+      [
+        -1.5994626281340205,
+        -1.2632013478193926,
+        -0.6372891237343251,
+        0.8665706905544398
+      ]
+    ],
+    "num_samples": 2,
+    "prediction_time_seconds": 0.46149,
+    "tool_input_details": {
+      "model_id": "7a478dd0-0a43-4407-956e-3bdfa891a827",
+      "feature_values": [
+        [
+          35,
+          80,
+          130,
+          80
+        ],
+        [
+          20,
+          35,
+          110,
+          2100
+        ]
+      ],
+      "feature_names": null,
+      "include_confidence": true,
+      "save_intermediate_files": true,
+      "generate_report": true,
+      "output_path": null
+    }
+  },
+  "saved_files": {},
+  "folder_structure": {
+    "01_original_data.csv": "Original input data as provided",
+    "02_processed_features.csv": "Features after preprocessing/normalization",
+    "03_predictions_processed_scale.csv": "Predictions in processed/normalized scale",
+    "04_predictions_original_scale.csv": "Predictions transformed back to original scale",
+    "05_confidence_scores.csv": "Confidence/uncertainty scores for each prediction",
+    "06_combined_results.csv": "All data combined: features + predictions + confidence",
+    "prediction_summary.json": "Complete prediction results and metadata",
+    "prediction_report.html": "Detailed HTML report"
+  },
+  "archive_info": {
+    "archive_path": "trained_models/archives/prediction_bd06a609-7124-4662-9a58-bea2c90388f4_20250717_080742.zip",
+    "archive_filename": "prediction_bd06a609-7124-4662-9a58-bea2c90388f4_20250717_080742.zip",
+    "archive_size_bytes": 3649,
+    "archive_size_mb": 0.0,
+    "created_at": "2025-07-17T08:07:42.702789",
+    "download_url": "/download/file/trained_models/archives/prediction_bd06a609-7124-4662-9a58-bea2c90388f4_20250717_080742.zip",
+    "relative_path": "trained_models/archives/prediction_bd06a609-7124-4662-9a58-bea2c90388f4_20250717_080742.zip"
+  }
+}

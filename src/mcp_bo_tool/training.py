@@ -710,6 +710,19 @@ class TrainingEngine:
             model_path = None
             zip_path = None
             html_report_path = None
+            # Save preprocessing pipeline if preprocessing was applied
+            preprocessing_pipeline_path = None
+            if preprocessing_applied and hasattr(self, 'data_preprocessor') and self.data_preprocessor:
+                preprocessing_pipeline_path = model_directory / "preprocessing_pipeline.pkl"
+                self.data_preprocessor.save_pipeline(str(preprocessing_pipeline_path))
+                logger.info(f"Complete preprocessing pipeline saved to: {preprocessing_pipeline_path}")
+                    
+                    # Save preprocessing info as JSON for easy inspection
+                preprocessing_info_path = model_directory / "preprocessing_info.json"
+                with open(preprocessing_info_path, 'w') as f:
+                    json.dump(self.data_preprocessor.get_preprocessing_info(), f, indent=2)
+                logger.info(f"Preprocessing info saved to: {preprocessing_info_path}")
+            
             
             if save_model and model_directory:
 

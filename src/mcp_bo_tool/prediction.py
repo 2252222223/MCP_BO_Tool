@@ -159,19 +159,42 @@ class PredictionEngine:
             
             # Get confidence scores if requested
             confidence_scores = None
+            confidence_intervals = None
             if include_confidence:
                 # For GP models, use prediction standard deviation if available
                 if prediction_std is not None:
-                    # Convert standard deviation to confidence scores
-                    confidence_scores = 1.0 / (1.0 + prediction_std)
+                    # Calculate confidence intervals: mean ± 2*std (95% confidence interval)
+                    # Apply to processed scale predictions first
+                    lower_bound_processed = predictions_processed - 2.0 * prediction_std
+                    upper_bound_processed = predictions_processed + 2.0 * prediction_std
+                    
+                    # Transform confidence intervals to original scale if needed
+                    if preprocessor and preprocessor.target_is_fitted and model_info['task_type'] == 'regression':
+                        lower_bound_original = preprocessor.inverse_transform_target(lower_bound_processed)
+                        upper_bound_original = preprocessor.inverse_transform_target(upper_bound_processed)
+                        logger.info("Confidence intervals transformed to original scale")
+                    else:
+                        lower_bound_original = lower_bound_processed
+                        upper_bound_original = upper_bound_processed
+                    
+                    # Store confidence intervals
+                    confidence_intervals = {
+                        'lower_bound': lower_bound_original.tolist() if hasattr(lower_bound_original, 'tolist') else lower_bound_original,
+                        'upper_bound': upper_bound_original.tolist() if hasattr(upper_bound_original, 'tolist') else upper_bound_original,
+                        'std_processed': prediction_std.tolist() if hasattr(prediction_std, 'tolist') else prediction_std
+                    }
+                    
+                    # Calculate confidence width as a measure of uncertainty (for compatibility)
+                    confidence_width = upper_bound_original - lower_bound_original
+                    # Convert to confidence score: smaller intervals = higher confidence
+                    confidence_scores = (1.0 / (1.0 + confidence_width / np.abs(predictions_original_scale + 1e-8))).tolist()
                     
                     # Handle multi-target predictions
-                    if confidence_scores.ndim > 1:
+                    if isinstance(confidence_scores[0], (list, np.ndarray)):
                         # Take mean confidence across all targets for each sample
-                        confidence_scores = np.mean(confidence_scores, axis=1)
+                        confidence_scores = [np.mean(score) for score in confidence_scores]
                     
-                    confidence_scores = confidence_scores.tolist()
-                    logger.info("Confidence calculated using GP prediction standard deviation")
+                    logger.info("GP confidence intervals (mean ± 2*std) calculated and transformed to original scale")
                 else:
                     # Fallback to standard confidence calculation
                     confidence_scores = self._get_confidence_scores(model, X_processed, model_info['task_type'])
@@ -214,6 +237,7 @@ class PredictionEngine:
                 'raw_predictions': predictions_original_scale.tolist(),  # Keep raw numeric predictions for label mapping
                 'num_predictions': len(predictions_original_scale),
                 'confidence_scores': confidence_scores,
+                'confidence_intervals': confidence_intervals,  # Add confidence intervals for GP models
                 'label_mapping': label_mapping,  # Add label mapping for classification tasks
                 'prediction_folder': str(prediction_folder) if save_intermediate_files else None,
                 'saved_files': saved_files if save_intermediate_files else {},
@@ -381,7 +405,9 @@ class PredictionEngine:
             
             # Load preprocessing pipeline if available
             preprocessor = self._load_preprocessing_pipeline(model_id)
-            
+            print("*"*100)
+            print("preprocessor",preprocessor)
+            print("*"*100)
             # Determine if this is batch prediction and prepare data
             is_batch = self._is_batch_input(feature_values)
             
@@ -489,19 +515,42 @@ class PredictionEngine:
                     logger.warning("No label mapping found in metadata or preprocessor for classification task")
             
             # Get confidence scores
+            confidence_intervals = None
             if include_confidence:
                 # For GP models, use prediction standard deviation if available
                 if prediction_std is not None:
-                    # Convert standard deviation to confidence scores
-                    confidence_scores = 1.0 / (1.0 + prediction_std)
+                    # Calculate confidence intervals: mean ± 2*std (95% confidence interval)
+                    # Apply to processed scale predictions first
+                    lower_bound_processed = prediction_processed - 2.0 * prediction_std
+                    upper_bound_processed = prediction_processed + 2.0 * prediction_std
+                    
+                    # Transform confidence intervals to original scale if needed
+                    if preprocessor and hasattr(preprocessor, 'inverse_transform_target') and model_info['task_type'] == 'regression':
+                        lower_bound_original = preprocessor.inverse_transform_target(lower_bound_processed)
+                        upper_bound_original = preprocessor.inverse_transform_target(upper_bound_processed)
+                        logger.info("Confidence intervals transformed to original scale")
+                    else:
+                        lower_bound_original = lower_bound_processed
+                        upper_bound_original = upper_bound_processed
+                    
+                    # Store confidence intervals
+                    confidence_intervals = {
+                        'lower_bound': lower_bound_original.tolist() if hasattr(lower_bound_original, 'tolist') else lower_bound_original,
+                        'upper_bound': upper_bound_original.tolist() if hasattr(upper_bound_original, 'tolist') else upper_bound_original,
+                        'std_processed': prediction_std.tolist() if hasattr(prediction_std, 'tolist') else prediction_std
+                    }
+                    
+                    # Calculate confidence width as a measure of uncertainty (for compatibility)
+                    confidence_width = upper_bound_original - lower_bound_original
+                    # Convert to confidence score: smaller intervals = higher confidence
+                    confidence_scores = (1.0 / (1.0 + confidence_width / np.abs(prediction_original + 1e-8))).tolist()
                     
                     # Handle multi-target predictions
-                    if confidence_scores.ndim > 1:
+                    if isinstance(confidence_scores, (list, np.ndarray)) and len(confidence_scores) > 0 and isinstance(confidence_scores[0], (list, np.ndarray)):
                         # Take mean confidence across all targets for each sample
-                        confidence_scores = np.mean(confidence_scores, axis=1)
+                        confidence_scores = [np.mean(score) for score in confidence_scores]
                     
-                    confidence_scores = confidence_scores.tolist()
-                    logger.info("Confidence calculated using GP prediction standard deviation")
+                    logger.info("GP confidence intervals (mean ± 2*std) calculated and transformed to original scale")
                 else:
                     # Fallback to standard confidence calculation
                     confidence_scores = self._get_confidence_scores(model, X, model_info['task_type'])
@@ -613,6 +662,7 @@ class PredictionEngine:
             'predictions': display_predictions,  # Use display predictions (with labels for classification)
             'raw_predictions': formatted_raw_predictions,  # Keep raw numeric predictions for label mapping in reports
             'confidence_scores': confidence_scores,
+            'confidence_intervals': confidence_intervals,  # Add confidence intervals for GP models
             'label_mapping': label_mapping if label_mapping else None,  # Add label mapping for classification tasks
             'error_occurred': error_occurred,
             'error_message': error_message if error_occurred else None,

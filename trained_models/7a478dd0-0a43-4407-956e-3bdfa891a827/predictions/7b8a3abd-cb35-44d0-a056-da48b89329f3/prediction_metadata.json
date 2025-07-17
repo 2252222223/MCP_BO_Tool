@@ -1,0 +1,69 @@
+{
+  "model_id": "7a478dd0-0a43-4407-956e-3bdfa891a827",
+  "task_type": "regression",
+  "is_batch": false,
+  "predictions": [
+    0.738125134838644
+  ],
+  "raw_predictions": 95.95751907413589,
+  "confidence_scores": [
+    0.5753325695349509
+  ],
+  "label_mapping": null,
+  "error_occurred": false,
+  "error_message": null,
+  "prediction_id": "7b8a3abd-cb35-44d0-a056-da48b89329f3",
+  "prediction_metadata": {
+    "prediction_timestamp": "2025-07-17T08:04:36.408026",
+    "feature_names": [
+      "layer_thickness",
+      "hatch_distance",
+      "laser_power",
+      "laser_velocity"
+    ],
+    "feature_values": [
+      [
+        -0.7923157956280295,
+        1.6103631919601444,
+        0.019436953831012495,
+        -3.0382968217577457
+      ]
+    ],
+    "num_samples": 1,
+    "prediction_time_seconds": 0.432584,
+    "tool_input_details": {
+      "model_id": "7a478dd0-0a43-4407-956e-3bdfa891a827",
+      "feature_values": [
+        35,
+        80,
+        130,
+        80
+      ],
+      "feature_names": null,
+      "include_confidence": true,
+      "save_intermediate_files": true,
+      "generate_report": true,
+      "output_path": null
+    }
+  },
+  "saved_files": {},
+  "folder_structure": {
+    "01_original_data.csv": "Original input data as provided",
+    "02_processed_features.csv": "Features after preprocessing/normalization",
+    "03_predictions_processed_scale.csv": "Predictions in processed/normalized scale",
+    "04_predictions_original_scale.csv": "Predictions transformed back to original scale",
+    "05_confidence_scores.csv": "Confidence/uncertainty scores for each prediction",
+    "06_combined_results.csv": "All data combined: features + predictions + confidence",
+    "prediction_summary.json": "Complete prediction results and metadata",
+    "prediction_report.html": "Detailed HTML report"
+  },
+  "archive_info": {
+    "archive_path": "trained_models/archives/prediction_7b8a3abd-cb35-44d0-a056-da48b89329f3_20250717_080436.zip",
+    "archive_filename": "prediction_7b8a3abd-cb35-44d0-a056-da48b89329f3_20250717_080436.zip",
+    "archive_size_bytes": 5355,
+    "archive_size_mb": 0.01,
+    "created_at": "2025-07-17T08:04:36.412172",
+    "download_url": "/download/file/trained_models/archives/prediction_7b8a3abd-cb35-44d0-a056-da48b89329f3_20250717_080436.zip",
+    "relative_path": "trained_models/archives/prediction_7b8a3abd-cb35-44d0-a056-da48b89329f3_20250717_080436.zip"
+  }
+}

@@ -1,0 +1,78 @@
+{
+  "model_id": "a6f15093-ecc4-4d39-849e-95d23b31752e",
+  "task_type": "regression",
+  "is_batch": false,
+  "predictions": [
+    0.1652867923127768
+  ],
+  "raw_predictions": [
+    0.1652867923127768
+  ],
+  "confidence_scores": [
+    0.8581578428562401
+  ],
+  "label_mapping": null,
+  "error_occurred": false,
+  "error_message": null,
+  "prediction_id": "4ccb2954-9e64-4c79-925a-da750fcf7dc4",
+  "prediction_metadata": {
+    "prediction_timestamp": "2025-07-17T06:57:39.813648",
+    "feature_names": [
+      "layer_thickness",
+      "hatch_distance",
+      "laser_power",
+      "laser_velocity"
+    ],
+    "feature_values": [
+      [
+        35,
+        80,
+        130,
+        80
+      ]
+    ],
+    "num_samples": 1,
+    "prediction_time_seconds": 0.461681,
+    "tool_input_details": {
+      "model_id": "a6f15093-ecc4-4d39-849e-95d23b31752e",
+      "feature_values": [
+        35,
+        80,
+        130,
+        80
+      ],
+      "feature_names": null,
+      "include_confidence": true,
+      "save_intermediate_files": true,
+      "generate_report": true,
+      "output_path": null
+    }
+  },
+  "saved_files": {
+    "original_data": "trained_models/a6f15093-ecc4-4d39-849e-95d23b31752e/predictions/4ccb2954-9e64-4c79-925a-da750fcf7dc4/01_original_data.csv",
+    "processed_features": "trained_models/a6f15093-ecc4-4d39-849e-95d23b31752e/predictions/4ccb2954-9e64-4c79-925a-da750fcf7dc4/02_processed_features.csv",
+    "predictions_processed": "trained_models/a6f15093-ecc4-4d39-849e-95d23b31752e/predictions/4ccb2954-9e64-4c79-925a-da750fcf7dc4/03_predictions_processed_scale.csv",
+    "predictions_original": "trained_models/a6f15093-ecc4-4d39-849e-95d23b31752e/predictions/4ccb2954-9e64-4c79-925a-da750fcf7dc4/04_predictions_original_scale.csv",
+    "confidence_scores": "trained_models/a6f15093-ecc4-4d39-849e-95d23b31752e/predictions/4ccb2954-9e64-4c79-925a-da750fcf7dc4/05_confidence_scores.csv",
+    "combined_results": "trained_models/a6f15093-ecc4-4d39-849e-95d23b31752e/predictions/4ccb2954-9e64-4c79-925a-da750fcf7dc4/06_combined_results.csv"
+  },
+  "folder_structure": {
+    "01_original_data.csv": "Original input data as provided",
+    "02_processed_features.csv": "Features after preprocessing/normalization",
+    "03_predictions_processed_scale.csv": "Predictions in processed/normalized scale",
+    "04_predictions_original_scale.csv": "Predictions transformed back to original scale",
+    "05_confidence_scores.csv": "Confidence/uncertainty scores for each prediction",
+    "06_combined_results.csv": "All data combined: features + predictions + confidence",
+    "prediction_summary.json": "Complete prediction results and metadata",
+    "prediction_report.html": "Detailed HTML report"
+  },
+  "archive_info": {
+    "archive_path": "trained_models/archives/prediction_4ccb2954-9e64-4c79-925a-da750fcf7dc4_20250717_065739.zip",
+    "archive_filename": "prediction_4ccb2954-9e64-4c79-925a-da750fcf7dc4_20250717_065739.zip",
+    "archive_size_bytes": 6009,
+    "archive_size_mb": 0.01,
+    "created_at": "2025-07-17T06:57:39.817175",
+    "download_url": "/download/file/trained_models/archives/prediction_4ccb2954-9e64-4c79-925a-da750fcf7dc4_20250717_065739.zip",
+    "relative_path": "trained_models/archives/prediction_4ccb2954-9e64-4c79-925a-da750fcf7dc4_20250717_065739.zip"
+  }
+}
