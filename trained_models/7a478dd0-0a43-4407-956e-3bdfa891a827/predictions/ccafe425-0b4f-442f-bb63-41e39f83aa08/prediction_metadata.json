@@ -1,0 +1,10 @@
+{
+  "model_id": "7a478dd0-0a43-4407-956e-3bdfa891a827",
+  "task_type": "regression",
+  "is_batch": true,
+  "predictions": [
+    95.95751907413587,
+    93.90044777468938,
+    82.31096515263633
+  ],
+  "raw_predictions": 

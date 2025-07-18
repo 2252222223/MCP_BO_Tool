@@ -179,26 +179,27 @@ class DataProcessor:
                 # For CSV/TSV files, detect encoding and delimiter
                 encoding = self.detect_encoding(str(file_path))
                 
-                if file_format == 'tsv':
-                    delimiter = '\t'
-                else:
-                    delimiter = self.detect_delimiter(str(file_path), encoding)
+                # if file_format == 'tsv':
+                #     delimiter = '\t'
+                # else:
+                #     delimiter = self.detect_delimiter(str(file_path), encoding)
                 
-                # Update kwargs with detected parameters
-                read_kwargs = {
-                    'encoding': encoding,
-                    'sep': delimiter,
-                    **kwargs
-                }
+                # # Update kwargs with detected parameters
+                # read_kwargs = {
+                #     'encoding': encoding,
+                #     'sep': delimiter,
+                #     **kwargs
+                # }
                 
-                df = pd.read_csv(file_path, **read_kwargs)
-            
+                df = pd.read_csv(file_path)
+ 
             # Post-loading data cleaning and validation
             original_shape = df.shape
             logger.info(f"Raw data loaded: {original_shape[0]} rows, {original_shape[1]} columns")
             
             # Clean the dataframe
             df = self._clean_dataframe(df)
+
             cleaned_shape = df.shape
             
             if cleaned_shape != original_shape:
@@ -270,8 +271,8 @@ class DataProcessor:
         if df.empty:
             raise ValueError("Dataframe is empty after cleaning")
         
-        if df.shape[1] < 2:
-            raise ValueError("Dataframe must have at least 2 columns (features + target)")
+        # if df.shape[1] < 2:
+        #     raise ValueError("Dataframe must have at least 2 columns (features + target)")
         
         logger.info(f"Dataframe cleaning completed: {df.shape}")
         return df

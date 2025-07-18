@@ -790,13 +790,21 @@ class HTMLReportGenerator:
     
     def _add_confidence_distribution_section(self, prediction_results: Dict[str, Any]) -> str:
         """Add confidence distribution section to HTML report."""
+        # Check for confidence intervals first (GP models)
+        confidence_intervals = prediction_results.get('confidence_intervals')
+        has_intervals = confidence_intervals is not None and confidence_intervals.get('lower_bound') is not None
+        
+        if has_intervals:
+            return self._add_uncertainty_analysis_section(prediction_results)
+        
+        # Fallback to traditional confidence scores
         confidence_scores = prediction_results.get('confidence_scores', [])
         
         if not confidence_scores:
             return """
         <div class="section">
-            <h2>🎯 Confidence Analysis</h2>
-            <p>Confidence scores are not available for this prediction session.</p>
+            <h2>🎯 Uncertainty Analysis</h2>
+            <p>Uncertainty information is not available for this prediction session.</p>
         </div>"""
         
         try:
@@ -853,6 +861,102 @@ class HTMLReportGenerator:
         <div class="section">
             <h2>🎯 Confidence Analysis</h2>
             <p>Error analyzing confidence scores: {str(e)}</p>
+        </div>"""
+    
+    def _add_uncertainty_analysis_section(self, prediction_results: Dict[str, Any]) -> str:
+        """Add uncertainty analysis section for GP models with confidence intervals."""
+        try:
+            import numpy as np
+            confidence_intervals = prediction_results.get('confidence_intervals', {})
+            lower_bounds = confidence_intervals.get('lower_bound', [])
+            upper_bounds = confidence_intervals.get('upper_bound', [])
+            
+            if not lower_bounds or not upper_bounds:
+                return """
+            <div class="section">
+                <h2>🎯 Uncertainty Analysis</h2>
+                <p>Confidence interval data is incomplete.</p>
+            </div>"""
+            
+            # Calculate interval widths
+            interval_widths = []
+            for i in range(min(len(lower_bounds), len(upper_bounds))):
+                lower = lower_bounds[i]
+                upper = upper_bounds[i]
+                
+                if isinstance(lower, (list, np.ndarray)) and isinstance(upper, (list, np.ndarray)):
+                    # Multi-target case
+                    width = np.mean([float(upper[j]) - float(lower[j]) for j in range(min(len(upper), len(lower)))])
+                else:
+                    # Single target case
+                    width = float(upper) - float(lower)
+                interval_widths.append(width)
+            
+            if not interval_widths:
+                return """
+            <div class="section">
+                <h2>🎯 Uncertainty Analysis</h2>
+                <p>Unable to calculate interval widths.</p>
+            </div>"""
+            
+            # Calculate statistics
+            width_stats = {
+                'mean': np.mean(interval_widths),
+                'median': np.median(interval_widths),
+                'std': np.std(interval_widths),
+                'min': np.min(interval_widths),
+                'max': np.max(interval_widths)
+            }
+            
+            # Categorize uncertainty levels (based on interval width relative to mean)
+            mean_width = width_stats['mean']
+            narrow_count = sum(1 for w in interval_widths if w < mean_width * 0.7)
+            medium_count = sum(1 for w in interval_widths if mean_width * 0.7 <= w <= mean_width * 1.3)
+            wide_count = sum(1 for w in interval_widths if w > mean_width * 1.3)
+            
+            return f"""
+        <div class="section">
+            <h2>🎯 Uncertainty Analysis (GP Model)</h2>
+            <div class="metric-grid">
+                <div class="metric">
+                    <div class="metric-label">Average Interval Width</div>
+                    <div class="metric-value">{self._safe_format_numeric(width_stats['mean'], '.3f')}</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Narrow Intervals (&lt;70% avg)</div>
+                    <div class="metric-value high-confidence">{narrow_count} ({self._safe_format_numeric((narrow_count/len(interval_widths)*100), '.1f')}%)</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Medium Intervals (70%-130% avg)</div>
+                    <div class="metric-value medium-confidence">{medium_count} ({self._safe_format_numeric((medium_count/len(interval_widths)*100), '.1f')}%)</div>
+                </div>
+                <div class="metric">
+                    <div class="metric-label">Wide Intervals (&gt;130% avg)</div>
+                    <div class="metric-value low-confidence">{wide_count} ({self._safe_format_numeric((wide_count/len(interval_widths)*100), '.1f')}%)</div>
+                </div>
+            </div>
+            <h3>Interval Width Statistics</h3>
+            <table>
+                <tr><th>Statistic</th><th>Value</th></tr>
+                <tr><td>Mean Width</td><td>{self._safe_format_numeric(width_stats['mean'], '.6f')}</td></tr>
+                <tr><td>Median Width</td><td>{self._safe_format_numeric(width_stats['median'], '.6f')}</td></tr>
+                <tr><td>Standard Deviation</td><td>{self._safe_format_numeric(width_stats['std'], '.6f')}</td></tr>
+                <tr><td>Minimum Width</td><td>{self._safe_format_numeric(width_stats['min'], '.6f')}</td></tr>
+                <tr><td>Maximum Width</td><td>{self._safe_format_numeric(width_stats['max'], '.6f')}</td></tr>
+            </table>
+            <h3>Interpretation Guide</h3>
+            <ul>
+                <li><strong>Narrow intervals</strong>: High model confidence, well-supported predictions</li>
+                <li><strong>Medium intervals</strong>: Moderate uncertainty, acceptable for most applications</li>
+                <li><strong>Wide intervals</strong>: High uncertainty, interpret with caution</li>
+                <li><strong>95% Coverage</strong>: Approximately 95% of true values should fall within these intervals</li>
+            </ul>
+        </div>"""
+        except Exception as e:
+            return f"""
+        <div class="section">
+            <h2>🎯 Uncertainty Analysis</h2>
+            <p>Error analyzing confidence intervals: {str(e)}</p>
         </div>"""
     
     def _add_feature_contribution_section(self, prediction_results: Dict[str, Any]) -> str:
@@ -918,6 +1022,8 @@ class HTMLReportGenerator:
         """Add prediction details section to HTML report."""
         predictions = prediction_results.get('predictions', [])
         confidence_scores = prediction_results.get('confidence_scores', [])
+        confidence_intervals = prediction_results.get('confidence_intervals', {})
+        has_intervals = confidence_intervals and confidence_intervals.get('lower_bound') is not None
         input_data = prediction_results.get('input_data', [])
         
         if not predictions:
@@ -931,7 +1037,9 @@ class HTMLReportGenerator:
         max_display = min(20, len(predictions))
         
         details_table = "<table><tr><th>Index</th><th>Prediction</th>"
-        if confidence_scores:
+        if has_intervals:
+            details_table += "<th>95% CI</th>"
+        elif confidence_scores:
             details_table += "<th>Confidence</th>"
         if input_data and len(input_data) > 0:
             # Show first few input features
@@ -945,7 +1053,19 @@ class HTMLReportGenerator:
         for i in range(max_display):
             details_table += f"<tr><td>{i+1}</td><td>{self._safe_format_numeric(predictions[i], '.4f')}</td>"
             
-            if confidence_scores and i < len(confidence_scores):
+            if has_intervals:
+                # Display confidence interval
+                lower_bounds = confidence_intervals.get('lower_bound', [])
+                upper_bounds = confidence_intervals.get('upper_bound', [])
+                
+                if i < len(lower_bounds) and i < len(upper_bounds):
+                    lower = lower_bounds[i]
+                    upper = upper_bounds[i]
+                    interval_str = f"[{self._safe_format_numeric(lower, '.3f')}, {self._safe_format_numeric(upper, '.3f')}]"
+                    details_table += f"<td>{interval_str}</td>"
+                else:
+                    details_table += "<td>N/A</td>"
+            elif confidence_scores and i < len(confidence_scores):
                 details_table += f"<td>{self._safe_format_numeric(confidence_scores[i], '.3f')}</td>"
             elif confidence_scores:
                 details_table += "<td>N/A</td>"
@@ -995,9 +1115,45 @@ class HTMLReportGenerator:
         
         predictions = prediction_results.get('predictions', [])
         confidence_scores = prediction_results.get('confidence_scores', [])
+        confidence_intervals = prediction_results.get('confidence_intervals', {})
+        has_intervals = confidence_intervals and confidence_intervals.get('lower_bound') is not None
         
-        # Check prediction confidence
-        if confidence_scores:
+        # Check prediction uncertainty
+        if has_intervals:
+            # Analysis for GP models with confidence intervals
+            import numpy as np
+            lower_bounds = confidence_intervals.get('lower_bound', [])
+            upper_bounds = confidence_intervals.get('upper_bound', [])
+            
+            if lower_bounds and upper_bounds:
+                # Calculate interval widths
+                interval_widths = []
+                for i in range(min(len(lower_bounds), len(upper_bounds))):
+                    lower = lower_bounds[i]
+                    upper = upper_bounds[i]
+                    
+                    if isinstance(lower, (list, np.ndarray)) and isinstance(upper, (list, np.ndarray)):
+                        width = np.mean([float(upper[j]) - float(lower[j]) for j in range(min(len(upper), len(lower)))])
+                    else:
+                        width = float(upper) - float(lower)
+                    interval_widths.append(width)
+                
+                if interval_widths:
+                    avg_width = np.mean(interval_widths)
+                    wide_intervals = sum(1 for w in interval_widths if w > avg_width * 1.5)
+                    
+                    if avg_width > 2.0:  # Threshold may need adjustment based on data scale
+                        recommendations.append(
+                            f"Average confidence interval width is {avg_width:.3f}, indicating high uncertainty. "
+                            "Consider gathering more training data in regions of high uncertainty."
+                        )
+                    
+                    if wide_intervals > len(interval_widths) * 0.2:  # More than 20% have wide intervals
+                        recommendations.append(
+                            f"{wide_intervals} predictions have unusually wide confidence intervals. "
+                            "These predictions should be interpreted with extra caution."
+                        )
+        elif confidence_scores:
             import numpy as np
             avg_confidence = np.mean(confidence_scores)
             low_confidence_count = sum(1 for conf in confidence_scores if conf < 0.6)
@@ -1071,6 +1227,7 @@ class HTMLReportGenerator:
             },
             'predictions': prediction_results.get('predictions', []),
             'confidence_scores': prediction_results.get('confidence_scores', []),
+            'confidence_intervals': prediction_results.get('confidence_intervals', {}),
             'feature_contributions': prediction_results.get('feature_contributions', {}),
             'input_data': prediction_results.get('input_data', []),
             'recommendations': self._generate_prediction_recommendations(prediction_results, model_info),
@@ -3947,6 +4104,7 @@ class HTMLReportGenerator:
         
         # Get metadata
         metadata = results.get('prediction_metadata', {})
+        print(">>>>>> metadata",metadata)
         num_samples = metadata.get('num_samples', len(input_data))
         if 'num_predictions' in results:
             num_samples = results['num_predictions']
@@ -3956,7 +4114,7 @@ class HTMLReportGenerator:
             else:
                 num_samples = 1  # Single prediction
         feature_names = metadata.get('feature_names', input_data.columns.tolist())
-        
+        print(">>>>>> feature_names",feature_names)
         html = f"""<!DOCTYPE html>
 <html>
 <head>
@@ -3975,6 +4133,7 @@ class HTMLReportGenerator:
         .feature-value {{ font-family: monospace; background-color: #f8f9fa; padding: 2px 6px; border-radius: 3px; }}
         .prediction-value {{ font-weight: bold; color: #28a745; }}
         .confidence-value {{ color: #dc3545; }}
+        .interval-value {{ font-family: monospace; background-color: #f8f9fa; padding: 4px 8px; border-radius: 4px; }}
         .high-confidence {{ color: #28a745; }}
         .medium-confidence {{ color: #ffc107; }}
         .low-confidence {{ color: #dc3545; }}
@@ -4051,7 +4210,13 @@ class HTMLReportGenerator:
         
         html += "<th>Prediction</th>"
         
-        if results.get('confidence_scores'):
+        # Check if confidence intervals are available (for GP models)
+        confidence_intervals = results.get('confidence_intervals')
+        has_intervals = confidence_intervals is not None and confidence_intervals.get('lower_bound') is not None
+        
+        if has_intervals:
+            html += "<th>95% Confidence Interval</th>"
+        elif results.get('confidence_scores'):
             html += "<th>Uncertainty/Confidence</th>"
         
         html += "</tr>"
@@ -4060,7 +4225,7 @@ class HTMLReportGenerator:
         # Use raw predictions for label mapping in HTML
         raw_predictions = results.get('raw_predictions', results.get('predictions', []))
         predictions_list = raw_predictions if isinstance(raw_predictions, (list, np.ndarray)) else [raw_predictions]
-        
+        print(">>>>>> predictions_list",predictions_list)
         max_samples_to_show = min(10, len(predictions_list))
         for i in range(max_samples_to_show):
             pred = predictions_list[i]
@@ -4113,7 +4278,39 @@ class HTMLReportGenerator:
             html += f"<td><span class='prediction-value'>{pred_str}</span></td>"
             
             # Add confidence/uncertainty
-            if results.get('confidence_scores'):
+            if has_intervals:
+                # Display confidence interval for GP models
+                lower_bounds = confidence_intervals.get('lower_bound', [])
+                upper_bounds = confidence_intervals.get('upper_bound', [])
+                
+                if i < len(lower_bounds) and i < len(upper_bounds):
+                    lower = lower_bounds[i]
+                    upper = upper_bounds[i]
+                    
+                    if isinstance(lower, (list, np.ndarray)) and isinstance(upper, (list, np.ndarray)):
+                        # Multi-target case
+                        interval_parts = []
+                        for j in range(min(len(lower), len(upper))):
+                            interval_parts.append(f"[{float(lower[j]):.3f}, {float(upper[j]):.3f}]")
+                        interval_str = "<br>".join(interval_parts)
+                    else:
+                        # Single target case
+                        interval_str = f"[{float(lower):.3f}, {float(upper):.3f}]"
+                    
+                    # Calculate interval width for color coding
+                    if isinstance(lower, (list, np.ndarray)):
+                        avg_width = np.mean([float(upper[j]) - float(lower[j]) for j in range(min(len(upper), len(lower)))])
+                    else:
+                        avg_width = float(upper) - float(lower)
+                    
+                    # Color coding based on interval width (smaller = more confident)
+                    # This is a heuristic - in practice you might want to normalize by prediction magnitude
+                    interval_class = "high-confidence" if avg_width < 1.0 else "medium-confidence" if avg_width < 3.0 else "low-confidence"
+                    html += f"<td><span class='interval-value {interval_class}'>{interval_str}</span></td>"
+                else:
+                    html += f"<td><span class='interval-value'>N/A</span></td>"
+            elif results.get('confidence_scores'):
+                # Display traditional confidence score
                 conf_score = results['confidence_scores'][i]
                 if isinstance(conf_score, (list, np.ndarray)):
                     conf_str = ', '.join([f"{float(c):.4f}" for c in conf_score])
@@ -4163,6 +4360,7 @@ class HTMLReportGenerator:
                 'predictions_processed': 'Predictions in processed/normalized scale',
                 'predictions_original': 'Predictions in original scale',
                 'confidence_scores': 'Confidence/uncertainty scores',
+                'confidence_intervals': '95% confidence intervals for GP models',
                 'combined_results': 'Complete combined dataset with features and predictions',
                 'original_data': 'Original input features',
                 'processed_features': 'Preprocessed features'
@@ -4173,12 +4371,19 @@ class HTMLReportGenerator:
                 html += f"<tr><td><strong>{file_name}</strong></td><td>{description}</td><td><small>{file_path}</small></td></tr>"
             html += "</table></div>"
         
-        html += """
+        # Add notes section with appropriate uncertainty explanation
+        uncertainty_note = ""
+        if has_intervals:
+            uncertainty_note = "<li><strong>95% Confidence Interval:</strong> Range [lower, upper] where true value is expected with 95% probability (narrower intervals indicate higher confidence)</li>"
+        elif results.get('confidence_scores'):
+            uncertainty_note = "<li><strong>Uncertainty/Confidence:</strong> Measure of prediction reliability (higher is more confident)</li>"
+        
+        html += f"""
     <div class="section">
         <h2>ℹ️ Notes</h2>
         <ul>
             <li><strong>Predictions:</strong> Model output values for each input sample</li>
-            <li><strong>Uncertainty/Confidence:</strong> Measure of prediction reliability (higher is more confident)</li>
+            {uncertainty_note}
             <li><strong>Feature Importance:</strong> How much each feature contributes to the model's decisions</li>
             <li><strong>Processing Time:</strong> Total time taken for data processing and prediction</li>
         </ul>

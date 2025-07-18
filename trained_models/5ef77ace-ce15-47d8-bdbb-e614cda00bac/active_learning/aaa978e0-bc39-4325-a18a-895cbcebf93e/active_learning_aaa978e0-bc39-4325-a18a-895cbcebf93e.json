@@ -1,0 +1,170 @@
+{
+  "evaluation_id": "aaa978e0-bc39-4325-a18a-895cbcebf93e",
+  "model_id": "5ef77ace-ce15-47d8-bdbb-e614cda00bac",
+  "acquisition_function": "EI",
+  "optimization_direction": "max",
+  "evaluation_metadata": {
+    "total_candidates": 200,
+    "selected_candidates": 10,
+    "feature_dimensions": 1,
+    "target_dimensions": 1,
+    "evaluation_time_seconds": 0.323996,
+    "timestamp": "2025-07-18T17:14:23.196639"
+  },
+  "ranked_candidates": [
+    {
+      "rank": 1,
+      "candidate_index": 87,
+      "acquisition_score": 0.13223257005578795,
+      "features": {
+        "x": 561.2771975694963
+      },
+      "predictions": {
+        "target_0": 1.120699837107991
+      },
+      "uncertainties": {
+        "target_0_std": 0.7902484076927393
+      }
+    },
+    {
+      "rank": 2,
+      "candidate_index": 181,
+      "acquisition_score": 0.12392026916092602,
+      "features": {
+        "x": 555.2008115994623
+      },
+      "predictions": {
+        "target_0": 0.9896401425737782
+      },
+      "uncertainties": {
+        "target_0_std": 0.8688355928927809
+      }
+    },
+    {
+      "rank": 3,
+      "candidate_index": 75,
+      "acquisition_score": 0.11858691328499624,
+      "features": {
+        "x": 623.2981268275579
+      },
+      "predictions": {
+        "target_0": 1.328946006555537
+      },
+      "uncertainties": {
+        "target_0_std": 0.5730145363281036
+      }
+    },
+    {
+      "rank": 4,
+      "candidate_index": 155,
+      "acquisition_score": 0.11523062007725399,
+      "features": {
+        "x": 632.3058305935795
+      },
+      "predictions": {
+        "target_0": 1.1306858363151364
+      },
+      "uncertainties": {
+        "target_0_std": 0.7304140215029871
+      }
+    },
+    {
+      "rank": 5,
+      "candidate_index": 187,
+      "acquisition_score": 0.11418094464756358,
+      "features": {
+        "x": 633.1014572732679
+      },
+      "predictions": {
+        "target_0": 1.1113845534300917
+      },
+      "uncertainties": {
+        "target_0_std": 0.7425896511270974
+      }
+    },
+    {
+      "rank": 6,
+      "candidate_index": 108,
+      "acquisition_score": 0.11375595761778645,
+      "features": {
+        "x": 633.4037565104235
+      },
+      "predictions": {
+        "target_0": 1.1039869623369056
+      },
+      "uncertainties": {
+        "target_0_std": 0.7471390027485827
+      }
+    },
+    {
+      "rank": 7,
+      "candidate_index": 156,
+      "acquisition_score": 0.11357474760042194,
+      "features": {
+        "x": 633.5297107608947
+      },
+      "predictions": {
+        "target_0": 1.1008945544292799
+      },
+      "uncertainties": {
+        "target_0_std": 0.7490219825404035
+      }
+    },
+    {
+      "rank": 8,
+      "candidate_index": 95,
+      "acquisition_score": 0.1088150009923006,
+      "features": {
+        "x": 636.4104112637804
+      },
+      "predictions": {
+        "target_0": 1.0286380195656146
+      },
+      "uncertainties": {
+        "target_0_std": 0.7900588716126749
+      }
+    },
+    {
+      "rank": 9,
+      "candidate_index": 42,
+      "acquisition_score": 0.10849788334306039,
+      "features": {
+        "x": 546.7102793432797
+      },
+      "predictions": {
+        "target_0": 0.8068349449865662
+      },
+      "uncertainties": {
+        "target_0_std": 0.9532039452041514
+      }
+    },
+    {
+      "rank": 10,
+      "candidate_index": 81,
+      "acquisition_score": 0.10662384322474402,
+      "features": {
+        "x": 637.5574713552131
+      },
+      "predictions": {
+        "target_0": 0.9991186532851914
+      },
+      "uncertainties": {
+        "target_0_std": 0.8053074773868852
+      }
+    }
+  ],
+  "acquisition_function_parameters": {
+    "function_name": "EI",
+    "beta": null,
+    "reference_point": null,
+    "optimization_direction": "max"
+  },
+  "model_information": {
+    "model_type": "GP",
+    "target_dimension": 1,
+    "feature_names": [
+      "x"
+    ],
+    "training_samples": 6
+  }
+}

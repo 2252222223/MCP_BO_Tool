@@ -160,6 +160,9 @@ class PredictionEngine:
             # Get confidence scores if requested
             confidence_scores = None
             confidence_intervals = None
+            print("*"*100)
+            print("include_confidence",include_confidence)
+            print("*"*100)
             if include_confidence:
                 # For GP models, use prediction standard deviation if available
                 if prediction_std is not None:
@@ -227,7 +230,9 @@ class PredictionEngine:
                     model_info,  # Pass model metadata for target names
                     label_mapping  # Pass label mapping for classification tasks
                 )
-            
+            print("*"*100)
+            print("predictions_original_scale",predictions_original_scale)
+            print("*"*100)
             # Prepare results
             predict_metadata = {
                 'prediction_id': prediction_id,
@@ -297,7 +302,7 @@ class PredictionEngine:
                     
                     # Generate markdown experiment report and create archive (only if prediction_folder exists)
                     if prediction_folder:
-                        markdown_report_path = self.academic_report_generator.generate_prediction_experiment_report_from_folder(prediction_folder)
+                        #markdown_report_path = self.academic_report_generator.generate_prediction_experiment_report_from_folder(prediction_folder)
                         
                         # Create prediction archive
                         prediction_archive_path = self._create_prediction_archive(prediction_folder, prediction_id)
@@ -321,8 +326,6 @@ class PredictionEngine:
                                 results['prediction_details'] = f"""All detailed prediction data are saved in {base_url}/download/file/{Path(prediction_folder).name},
                             which can be downloaded by users for reproducibility and academic research reference.  """
 
-                        logger.info(f"Generated Markdown experiment report: {markdown_report_path}")
-                    
                     logger.info(f"Generated HTML report: {html_report_path}")
                 except Exception as report_error:
                     logger.error(f"Failed to generate reports: {str(report_error)}")
@@ -405,9 +408,7 @@ class PredictionEngine:
             
             # Load preprocessing pipeline if available
             preprocessor = self._load_preprocessing_pipeline(model_id)
-            print("*"*100)
-            print("preprocessor",preprocessor)
-            print("*"*100)
+
             # Determine if this is batch prediction and prepare data
             is_batch = self._is_batch_input(feature_values)
             
@@ -474,10 +475,52 @@ class PredictionEngine:
                 try:
                     prediction_processed, prediction_std = model.predict(X, return_std=True)
                     logger.info("GP model prediction obtained with uncertainty information")
-                except TypeError:
-                    # Fallback if return_std parameter is not supported
-                    prediction_processed = model.predict(X)
-                    logger.info("GP model prediction obtained without uncertainty (fallback)")
+                except (ValueError, TypeError) as e:
+                    error_msg = str(e)
+                    
+                    if "requires initialization" in error_msg or "old safe format" in error_msg:
+                        # GP model needs initialization with training data
+                        try:
+                            # Try to initialize the model if it has saved training data
+                            if hasattr(model, 'saved_data') and hasattr(model, '_initialize_from_data'):
+                                # SafeLoadedGPModel case
+                                training_data = model.saved_data.get('training_data', {})
+                                if training_data and 'train_inputs' in training_data and 'train_targets' in training_data:
+                                    # Extract training data and initialize
+                                    train_X = training_data['train_inputs'][0].numpy()
+                                    train_y = training_data['train_targets'].numpy()
+                                    
+                                    model._initialize_from_data(train_X, train_y)
+                                    
+                                    # Now try prediction again
+                                    prediction_processed, prediction_std = model.predict(X, return_std=True)
+                                    logger.info("GP model prediction obtained with uncertainty after auto-initialization")
+                                else:
+                                    raise ValueError("No training data found in saved GP model")
+                            else:
+                                raise ValueError("Cannot auto-initialize: model doesn't support initialization")
+                        except Exception as init_error:
+                            logger.error(f"Auto-initialization failed: {init_error}")
+                            raise ValueError(
+                                "GP model requires initialization with training data but auto-initialization failed. "
+                                f"Error: {init_error}. Please retrain the model or provide training data manually."
+                            )
+                    elif "state_dict format" in error_msg:
+                        # Model loaded from old state_dict format
+                        logger.error("GP model was loaded from an old state_dict format. "
+                                   "Please retrain the model to generate a complete saved state.")
+                        raise ValueError(
+                            "GP model was loaded from an old format that is incomplete. "
+                            "Please retrain the model to generate a proper saved state."
+                        )
+                    else:
+                        # Other error - try fallback without std
+                        try:
+                            prediction_processed = model.predict(X)
+                            logger.info("GP model prediction obtained without uncertainty (fallback after error)")
+                        except Exception as fallback_error:
+                            logger.error(f"GP model prediction failed completely: {fallback_error}")
+                            raise ValueError(f"GP model prediction failed: {fallback_error}")
             else:
                 # Standard model prediction (Random Forest, XGBoost, etc.)
                 prediction_processed = model.predict(X)  # This is in processed/normalized scale
@@ -499,33 +542,20 @@ class PredictionEngine:
             # Use original scale prediction for final results (backward compatibility)
             prediction = prediction_original
             
-            # For classification tasks, get label mapping for later use in reports
-            # Get label mapping for classification tasks
-            label_mapping = None
-            if model_info['task_type'] == 'classification':
-                # Try to get label mapping from model metadata first (preferred)
-                if 'label_mapping' in model_info and model_info['label_mapping']:
-                    label_mapping = model_info['label_mapping']
-                    logger.info(f"Retrieved label mapping from metadata: {label_mapping['class_to_label'] if label_mapping else 'None'}")
-                # Fallback to preprocessor if not in metadata
-                elif preprocessor and hasattr(preprocessor, 'label_mapping') and preprocessor.label_mapping:
-                    label_mapping = preprocessor.label_mapping
-                    logger.info(f"Retrieved label mapping from preprocessor: {label_mapping['class_to_label'] if label_mapping else 'None'}")
-                else:
-                    logger.warning("No label mapping found in metadata or preprocessor for classification task")
-            
-            # Get confidence scores
+            # Get confidence intervals (GP models only)
             confidence_intervals = None
             if include_confidence:
                 # For GP models, use prediction standard deviation if available
                 if prediction_std is not None:
+                    logger.info("Calculating GP confidence intervals (mean ± 2*std)")
+                    
                     # Calculate confidence intervals: mean ± 2*std (95% confidence interval)
                     # Apply to processed scale predictions first
                     lower_bound_processed = prediction_processed - 2.0 * prediction_std
                     upper_bound_processed = prediction_processed + 2.0 * prediction_std
                     
                     # Transform confidence intervals to original scale if needed
-                    if preprocessor and hasattr(preprocessor, 'inverse_transform_target') and model_info['task_type'] == 'regression':
+                    if preprocessor and hasattr(preprocessor, 'inverse_transform_target'):
                         lower_bound_original = preprocessor.inverse_transform_target(lower_bound_processed)
                         upper_bound_original = preprocessor.inverse_transform_target(upper_bound_processed)
                         logger.info("Confidence intervals transformed to original scale")
@@ -540,70 +570,13 @@ class PredictionEngine:
                         'std_processed': prediction_std.tolist() if hasattr(prediction_std, 'tolist') else prediction_std
                     }
                     
-                    # Calculate confidence width as a measure of uncertainty (for compatibility)
-                    confidence_width = upper_bound_original - lower_bound_original
-                    # Convert to confidence score: smaller intervals = higher confidence
-                    confidence_scores = (1.0 / (1.0 + confidence_width / np.abs(prediction_original + 1e-8))).tolist()
-                    
-                    # Handle multi-target predictions
-                    if isinstance(confidence_scores, (list, np.ndarray)) and len(confidence_scores) > 0 and isinstance(confidence_scores[0], (list, np.ndarray)):
-                        # Take mean confidence across all targets for each sample
-                        confidence_scores = [np.mean(score) for score in confidence_scores]
-                    
                     logger.info("GP confidence intervals (mean ± 2*std) calculated and transformed to original scale")
-                else:
-                    # Fallback to standard confidence calculation
-                    confidence_scores = self._get_confidence_scores(model, X, model_info['task_type'])
-                    if confidence_scores:
-                        logger.info("Confidence calculated using standard method")
-            
-            # Format predictions based on task type and whether it's single/batch
-            # Use numeric predictions for formatting to ensure we get integers for classification
-            formatted_predictions = self._format_predictions(prediction_numeric, model_info['task_type'], is_batch)
-            formatted_raw_predictions = self._format_predictions(prediction_original, model_info['task_type'], is_batch)
 
-            # For classification, apply label mapping to formatted predictions for display
+            # Format predictions for regression task only
+            formatted_predictions = self._format_predictions(prediction_original, 'regression', is_batch)
             display_predictions = formatted_predictions
-
             
-            if model_info['task_type'] == 'classification' and label_mapping:
-                class_to_label = label_mapping.get('class_to_label', {})
-                
-                def safe_label_lookup(pred_value):
-                    """Safely lookup label for prediction value, handling both string and numeric predictions."""
-                    # If prediction is already a string (like 'Iris-setosa'), return it directly
-                    if isinstance(pred_value, str):
-                        return pred_value
-                    
-                    # For numeric predictions, try to convert and lookup
-                    try:
-                        # Try both string and integer keys
-                        return (class_to_label.get(str(int(pred_value))) or 
-                                class_to_label.get(int(pred_value)) or 
-                                f'Class_{int(pred_value)}')
-                    except (ValueError, TypeError):
-                        # If conversion fails, return the original value or a default
-                        return str(pred_value) if pred_value is not None else 'Unknown'
-                
-                if is_batch:
-                    # Check if formatted_predictions is actually a list before accessing [0]
-                    if isinstance(formatted_predictions, list) and len(formatted_predictions) > 0:
-                        if isinstance(formatted_predictions[0], list):
-                            # Multi-target classification batch
-                            display_predictions = [[safe_label_lookup(p) for p in sample] for sample in formatted_predictions]
-                        else:
-                            # Single-target classification batch
-                            display_predictions = [safe_label_lookup(p) for p in formatted_predictions]
-                    else:
-                        # Handle single value case
-                        display_predictions = safe_label_lookup(formatted_predictions)
-                else:
-                    if isinstance(formatted_predictions, list):
-                        # Multi-target classification single
-                        display_predictions = [safe_label_lookup(p) for p in formatted_predictions]
-                    else:
-                        # Single-target classification single
-                        display_predictions = safe_label_lookup(formatted_predictions)
+
             
         except Exception as e:
             error_occurred = True
@@ -625,7 +598,6 @@ class PredictionEngine:
   
 
 
-        
         if save_intermediate_files and prediction_folder:
             try:
                 # Get detailed model metadata for proper target names
@@ -637,12 +609,11 @@ class PredictionEngine:
                     df_original=df_original,
                     X_processed=X,
                     predictions_processed=prediction_processed if (preprocessor and hasattr(preprocessor, 'inverse_transform_target')) else None,
-                    predictions_original=prediction_original,  # Use numeric predictions for CSV saving
-                    confidence_scores=confidence_scores,
+                    predictions_original=formatted_predictions,  # Use numeric predictions for CSV saving
+                    confidence_intervals=confidence_intervals,
                     processed_feature_names=feature_names_used if feature_names_used else [],
                     original_feature_names=expected_features if expected_features else [],
                     model_metadata=model_metadata,
-                    label_mapping=label_mapping,  # Pass label mapping for classification tasks
                     error_occurred=error_occurred,
                     error_message=error_message,
                 )
@@ -654,13 +625,15 @@ class PredictionEngine:
             except Exception as save_error:
                 logger.error(f"Failed to save prediction details: {str(save_error)}")
         
+        print(">>>>>> display_predictions",display_predictions)
+        print(">>>>>> prediction_original",prediction_original)
         # Prepare metadata for reports (always needed)
         predict_metadata = {
             'model_id': model_id,
             'task_type': model_info['task_type'] if model_info else 'unknown',
             'is_batch': is_batch,
             'predictions': display_predictions,  # Use display predictions (with labels for classification)
-            'raw_predictions': formatted_raw_predictions,  # Keep raw numeric predictions for label mapping in reports
+            'raw_predictions': formatted_predictions,  # Keep raw numeric predictions for label mapping in reports
             'confidence_scores': confidence_scores,
             'confidence_intervals': confidence_intervals,  # Add confidence intervals for GP models
             'label_mapping': label_mapping if label_mapping else None,  # Add label mapping for classification tasks
@@ -701,7 +674,7 @@ class PredictionEngine:
             'target_name': model_info['target_name'] if model_info else 'unknown',
             'predictions': display_predictions,  # Use display predictions (with labels for classification)
             'raw_predictions': formatted_raw_predictions,  # Keep raw numeric predictions for label mapping in reports
-            'confidence_scores': confidence_scores,
+            'confidence_intervals': confidence_intervals,
             'prediction_metadata': {
                 'prediction_timestamp': datetime.now().isoformat(),
                 'feature_names': expected_features if expected_features else [],
@@ -723,9 +696,6 @@ class PredictionEngine:
                 # Calculate relative path for HTML report
                 try:
                     html_relative_path = Path(html_report_path).relative_to(self.model_manager.models_dir)
-                    print("*"*100)
-                    print("html_relative_path",html_relative_path)
-                    print("*"*100)
 
                     results['predicttion_report_summary'] = f"You can find the html prediction report summary in {base_url}/static/{html_relative_path.as_posix()}"
                 except ValueError:
@@ -1040,11 +1010,10 @@ class PredictionEngine:
         X_processed: np.ndarray,
         predictions_processed: np.ndarray,
         predictions_original: np.ndarray,
-        confidence_scores: Optional[List[float]],
-        processed_feature_names: List[str],
-        original_feature_names: List[str],
+        confidence_intervals: Optional[Dict] = None,
+        processed_feature_names: List[str] = None,
+        original_feature_names: List[str] = None,
         model_metadata: Optional[Dict] = None,
-        label_mapping: Optional[Dict] = None,
         error_occurred: bool = False,
         error_message: str = ""
     ) -> Dict[str, str]:
@@ -1093,40 +1062,21 @@ class PredictionEngine:
             pred_to_check = predictions_processed if predictions_processed is not None else predictions_original
             
             # Determine if this is a classification task
-            is_classification = model_metadata and model_metadata.get('task_type') == 'classification'
-            
-            if pred_to_check.ndim == 1:
+            if not isinstance(predictions_original, np.ndarray):
+                predictions_original = np.array(predictions_original)
+
+
+            if pred_to_check.ndim == 1 or (pred_to_check.ndim == 2 and pred_to_check.shape[1] == 1):
                 # Single target
                 if predictions_processed is not None:
-                    pred_processed_values = predictions_processed.reshape(-1, 1)
+                    pred_processed_values = predictions_processed.reshape(-1, 1) if predictions_processed.ndim == 1 else predictions_processed
                 else:
-                    pred_processed_values = predictions_original.reshape(-1, 1)
-                pred_original_values = predictions_original.reshape(-1, 1)
+                    pred_processed_values = predictions_original.reshape(-1, 1) if predictions_original.ndim == 1 else predictions_original
+                pred_original_values = predictions_original.reshape(-1, 1) if predictions_original.ndim == 1 else predictions_original
                 
-                # For classification, convert numeric predictions to class labels
-                if is_classification and label_mapping:
-                    class_to_label = label_mapping.get('class_to_label', {})
-                    
-                    def safe_classification_lookup(pred_value):
-                        """Safely lookup classification label, handling both string and numeric predictions."""
-                        if isinstance(pred_value, str):
-                            return pred_value
-                        try:
-                            return (class_to_label.get(str(int(pred_value))) or 
-                                    class_to_label.get(int(pred_value)) or 
-                                    f'Unknown_{int(pred_value)}')
-                        except (ValueError, TypeError):
-                            return str(pred_value) if pred_value is not None else 'Unknown'
-                    
-                    # Convert processed scale predictions to class labels
-                    pred_processed_labels = [safe_classification_lookup(p) for p in pred_processed_values.ravel()]
-                    pred_original_labels = [safe_classification_lookup(p) for p in pred_original_values.ravel()]
-                    
-                    df_pred_processed = pd.DataFrame(pred_processed_labels, columns=['prediction_processed_scale'])
-                    df_pred_original = pd.DataFrame(pred_original_labels, columns=['prediction_original_scale'])
-                else:
-                    df_pred_processed = pd.DataFrame(pred_processed_values, columns=['prediction_processed_scale'])
-                    df_pred_original = pd.DataFrame(pred_original_values, columns=['prediction_original_scale'])
+                # GP models are regression only - use numeric values directly
+                df_pred_processed = pd.DataFrame(pred_processed_values, columns=['prediction_processed_scale'])
+                df_pred_original = pd.DataFrame(pred_original_values, columns=['prediction_original_scale'])
             else:
                 # Multi-target
                 n_targets = pred_to_check.shape[1]
@@ -1145,41 +1095,9 @@ class PredictionEngine:
                     pred_processed_values = predictions_original
                 pred_original_values = predictions_original
                 
-                # For classification, convert numeric predictions to class labels
-                if is_classification and label_mapping:
-                    class_to_label = label_mapping.get('class_to_label', {})
-                    
-                    def safe_classification_lookup_multi(pred_value):
-                        """Safely lookup classification label for multi-target, handling both string and numeric predictions."""
-                        if isinstance(pred_value, str):
-                            return pred_value
-                        try:
-                            return (class_to_label.get(str(int(pred_value))) or 
-                                    class_to_label.get(int(pred_value)) or 
-                                    f'Unknown_{int(pred_value)}')
-                        except (ValueError, TypeError):
-                            return str(pred_value) if pred_value is not None else 'Unknown'
-                    
-                    # Convert processed scale predictions
-                    pred_processed_labels = []
-                    for i in range(pred_processed_values.shape[0]):
-                        row_labels = [safe_classification_lookup_multi(pred_processed_values[i, j]) 
-                                     for j in range(pred_processed_values.shape[1])]
-                        pred_processed_labels.append(row_labels)
-                    
-                    # Convert original scale predictions
-                    pred_original_labels = []
-                    for i in range(pred_original_values.shape[0]):
-                        row_labels = [safe_classification_lookup_multi(pred_original_values[i, j]) 
-                                     for j in range(pred_original_values.shape[1])]
-                        pred_original_labels.append(row_labels)
-                    
-                    df_pred_processed = pd.DataFrame(pred_processed_labels, columns=processed_cols)
-                    df_pred_original = pd.DataFrame(pred_original_labels, columns=original_cols)
-                else:
-                    df_pred_processed = pd.DataFrame(pred_processed_values, columns=processed_cols)
-                    df_pred_original = pd.DataFrame(pred_original_values, columns=original_cols)
-            
+                df_pred_processed = pd.DataFrame(pred_processed_values, columns=processed_cols)
+                df_pred_original = pd.DataFrame(pred_original_values, columns=original_cols)
+            print(">>>>>> df_pred_processed",df_pred_processed)
             # Save predictions in processed scale
             pred_processed_path = prediction_folder / "03_predictions_processed_scale.csv"
             df_pred_processed.to_csv(pred_processed_path, index=False)
@@ -1190,91 +1108,67 @@ class PredictionEngine:
             df_pred_original.to_csv(pred_original_path, index=False)
             saved_files['predictions_original'] = str(pred_original_path)
             
-            # Save confidence scores if available
-            if confidence_scores:
-                # Handle confidence scores for multi-target predictions
-                conf_array = np.array(confidence_scores)
-                if conf_array.ndim == 1:
+            # Save confidence intervals if available (GP models)
+            if confidence_intervals and confidence_intervals.get('lower_bound') is not None:
+                lower_bounds = np.array(confidence_intervals['lower_bound'])
+                upper_bounds = np.array(confidence_intervals['upper_bound'])
+                
+                # Handle both single-target and multi-target cases
+                if lower_bounds.ndim == 1 or (lower_bounds.ndim == 2 and lower_bounds.shape[1] == 1):
                     # Single target
-                    df_confidence = pd.DataFrame(conf_array, columns=['confidence_score'])
+                    df_intervals = pd.DataFrame({
+                        'lower_bound': lower_bounds.flatten() if lower_bounds.ndim == 2 else lower_bounds,
+                        'upper_bound': upper_bounds.flatten() if upper_bounds.ndim == 2 else upper_bounds
+                    })
                 else:
                     # Multi-target
-                    n_targets = conf_array.shape[1]
+                    n_targets = lower_bounds.shape[1]
+                    interval_cols = {}
                     if target_names and len(target_names) == n_targets:
                         # Use real target names
-                        conf_cols = [f'confidence_score_{name}' for name in target_names]
+                        for i, name in enumerate(target_names):
+                            interval_cols[f'lower_bound_{name}'] = lower_bounds[:, i]
+                            interval_cols[f'upper_bound_{name}'] = upper_bounds[:, i]
                     else:
                         # Fallback to generic names
-                        conf_cols = [f'confidence_score_target_{i+1}' for i in range(n_targets)]
-                    df_confidence = pd.DataFrame(conf_array, columns=conf_cols)
+                        for i in range(n_targets):
+                            interval_cols[f'lower_bound_target_{i+1}'] = lower_bounds[:, i]
+                            interval_cols[f'upper_bound_target_{i+1}'] = upper_bounds[:, i]
+                    df_intervals = pd.DataFrame(interval_cols)
                 
-                confidence_path = prediction_folder / "05_confidence_scores.csv"
-                df_confidence.to_csv(confidence_path, index=False)
-                saved_files['confidence_scores'] = str(confidence_path)
+                intervals_path = prediction_folder / "05_confidence_intervals.csv"
+                df_intervals.to_csv(intervals_path, index=False)
+                saved_files['confidence_intervals'] = str(intervals_path)
             
             # Create combined results file
             combined_df = df_original[original_feature_names].copy()
-            
+            print("*"*100)
+            print("combined_df")
+            print(combined_df)
+            print("*"*100)
+            print(pred_to_check,pred_to_check.ndim)
+            print("*"*100)
             # Add processed features if different from original
             if len(processed_feature_names) != len(original_feature_names) or processed_feature_names != original_feature_names:
                 df_processed_features = pd.DataFrame(X_processed, columns=processed_feature_names)
                 for col in processed_feature_names:
                     combined_df[f"{col}_processed"] = df_processed_features[col]
             
-            # Add predictions (use the same logic as above for classification conversion)
-            if pred_to_check.ndim == 1:
+            # Add predictions to combined dataframe
+            if pred_to_check.ndim == 1 or (pred_to_check.ndim == 2 and pred_to_check.shape[1] == 1):
                 # Single target
-                if is_classification and label_mapping:
-                    class_to_label = label_mapping.get('class_to_label', {})
-                    
-                    def safe_combined_lookup(pred_value):
-                        """Safely lookup classification label for combined results, handling both string and numeric predictions."""
-                        if isinstance(pred_value, str):
-                            return pred_value
-                        try:
-                            return (class_to_label.get(str(int(pred_value))) or 
-                                    class_to_label.get(int(pred_value)) or 
-                                    f'Unknown_{int(pred_value)}')
-                        except (ValueError, TypeError):
-                            return str(pred_value) if pred_value is not None else 'Unknown'
-                    
-                    if predictions_processed is not None:
-                        combined_df['prediction_processed_scale'] = [safe_combined_lookup(p) for p in predictions_processed]
-                    else:
-                        combined_df['prediction_processed_scale'] = [safe_combined_lookup(p) for p in predictions_original]
-                    combined_df['prediction_original_scale'] = [safe_combined_lookup(p) for p in predictions_original]
+                if predictions_processed is not None:
+                    combined_df['prediction_processed_scale'] = predictions_processed.flatten() if predictions_processed.ndim == 2 else predictions_processed
                 else:
-                    if predictions_processed is not None:
-                        combined_df['prediction_processed_scale'] = predictions_processed
-                    else:
-                        combined_df['prediction_processed_scale'] = predictions_original
-                    combined_df['prediction_original_scale'] = predictions_original
+                    combined_df['prediction_processed_scale'] = predictions_original.flatten() if predictions_original.ndim == 2 else predictions_original
+                combined_df['prediction_original_scale'] = predictions_original.flatten() if predictions_original.ndim == 2 else predictions_original
             else:
                 # Multi-target - add each target as a separate column
                 n_targets = pred_to_check.shape[1]
                 if target_names and len(target_names) == n_targets:
                     # Use real target names
                     for i, name in enumerate(target_names):
-                        if is_classification and label_mapping:
-                            class_to_label = label_mapping.get('class_to_label', {})
-                            
-                            def safe_multi_combined_lookup(pred_value):
-                                """Safely lookup classification label for multi-target combined results."""
-                                if isinstance(pred_value, str):
-                                    return pred_value
-                                try:
-                                    return (class_to_label.get(str(int(pred_value))) or 
-                                            class_to_label.get(int(pred_value)) or 
-                                            f'Unknown_{int(pred_value)}')
-                                except (ValueError, TypeError):
-                                    return str(pred_value) if pred_value is not None else 'Unknown'
-                            
-                            if predictions_processed is not None:
-                                combined_df[f'prediction_processed_scale_{name}'] = [safe_multi_combined_lookup(predictions_processed[j, i]) for j in range(predictions_processed.shape[0])]
-                            else:
-                                combined_df[f'prediction_processed_scale_{name}'] = [safe_multi_combined_lookup(predictions_original[j, i]) for j in range(predictions_original.shape[0])]
-                            combined_df[f'prediction_original_scale_{name}'] = [safe_multi_combined_lookup(predictions_original[j, i]) for j in range(predictions_original.shape[0])]
-                        else:
+
                             if predictions_processed is not None:
                                 combined_df[f'prediction_processed_scale_{name}'] = predictions_processed[:, i]
                             else:
@@ -1283,49 +1177,35 @@ class PredictionEngine:
                 else:
                     # Fallback to generic names
                     for i in range(n_targets):
-                        if is_classification and label_mapping:
-                            class_to_label = label_mapping.get('class_to_label', {})
-                            
-                            def safe_fallback_combined_lookup(pred_value):
-                                """Safely lookup classification label for fallback multi-target combined results."""
-                                if isinstance(pred_value, str):
-                                    return pred_value
-                                try:
-                                    return (class_to_label.get(str(int(pred_value))) or 
-                                            class_to_label.get(int(pred_value)) or 
-                                            f'Unknown_{int(pred_value)}')
-                                except (ValueError, TypeError):
-                                    return str(pred_value) if pred_value is not None else 'Unknown'
-                            
-                            if predictions_processed is not None:
-                                combined_df[f'prediction_processed_scale_target_{i+1}'] = [safe_fallback_combined_lookup(predictions_processed[j, i]) for j in range(predictions_processed.shape[0])]
-                            else:
-                                combined_df[f'prediction_processed_scale_target_{i+1}'] = [safe_fallback_combined_lookup(predictions_original[j, i]) for j in range(predictions_original.shape[0])]
-                            combined_df[f'prediction_original_scale_target_{i+1}'] = [safe_fallback_combined_lookup(predictions_original[j, i]) for j in range(predictions_original.shape[0])]
+
+                        if predictions_processed is not None:
+                            combined_df[f'prediction_processed_scale_target_{i+1}'] = predictions_processed[:, i]
                         else:
-                            if predictions_processed is not None:
-                                combined_df[f'prediction_processed_scale_target_{i+1}'] = predictions_processed[:, i]
-                            else:
-                                combined_df[f'prediction_processed_scale_target_{i+1}'] = predictions_original[:, i]
-                            combined_df[f'prediction_original_scale_target_{i+1}'] = predictions_original[:, i]
+                            combined_df[f'prediction_processed_scale_target_{i+1}'] = predictions_original[:, i]
+                        combined_df[f'prediction_original_scale_target_{i+1}'] = predictions_original[:, i]
             
-            # Add confidence scores
-            if confidence_scores:
-                conf_array = np.array(confidence_scores)
-                if conf_array.ndim == 1:
+            # Add confidence intervals (GP models)
+            if confidence_intervals and confidence_intervals.get('lower_bound') is not None:
+                lower_bounds = np.array(confidence_intervals['lower_bound'])
+                upper_bounds = np.array(confidence_intervals['upper_bound'])
+                
+                if lower_bounds.ndim == 1 or (lower_bounds.ndim == 2 and lower_bounds.shape[1] == 1):
                     # Single target
-                    combined_df['confidence_score'] = conf_array
+                    combined_df['lower_bound'] = lower_bounds.flatten() if lower_bounds.ndim == 2 else lower_bounds
+                    combined_df['upper_bound'] = upper_bounds.flatten() if upper_bounds.ndim == 2 else upper_bounds
                 else:
                     # Multi-target
-                    n_conf_targets = conf_array.shape[1]
-                    if target_names and len(target_names) == n_conf_targets:
+                    n_targets = lower_bounds.shape[1]
+                    if target_names and len(target_names) == n_targets:
                         # Use real target names
                         for i, name in enumerate(target_names):
-                            combined_df[f'confidence_score_{name}'] = conf_array[:, i]
+                            combined_df[f'lower_bound_{name}'] = lower_bounds[:, i]
+                            combined_df[f'upper_bound_{name}'] = upper_bounds[:, i]
                     else:
                         # Fallback to generic names
-                        for i in range(n_conf_targets):
-                            combined_df[f'confidence_score_target_{i+1}'] = conf_array[:, i]
+                        for i in range(n_targets):
+                            combined_df[f'lower_bound_target_{i+1}'] = lower_bounds[:, i]
+                            combined_df[f'upper_bound_target_{i+1}'] = upper_bounds[:, i]
             
             combined_path = prediction_folder / "06_combined_results.csv"
             combined_df.to_csv(combined_path, index=False)
@@ -1341,7 +1221,8 @@ class PredictionEngine:
     def _save_prediction_form_values_results_metadata(self, metadata: Dict[str, Any], prediction_folder: Path):
             # Prepare metadata
         try:
-
+            print(">>> save_prediction_form_values_results_metadata")
+            print(">>>>>> metadata",metadata)
             metadata['folder_structure'] = {
                 '01_original_data.csv': 'Original input data as provided',
                 '02_processed_features.csv': 'Features after preprocessing/normalization',
@@ -1394,17 +1275,17 @@ class PredictionEngine:
             if prediction_folder:
                 # Use specialized generators for file-based approach
                 from .html_report_generator import HTMLReportGenerator
-                from .academic_report_generator import AcademicReportGenerator
+                # from .academic_report_generator import AcademicReportGenerator
                 
                 # Generate HTML report using HTMLReportGenerator
                 html_generator = HTMLReportGenerator()
                 html_report_path = html_generator.generate_prediction_report_from_folder(prediction_folder,model_info)
-                
+                print(">>>>>> html_report_path",html_report_path)
                 # Generate Markdown report using AcademicReportGenerator
-                md_generator = AcademicReportGenerator()
-                md_report_path = md_generator.generate_prediction_experiment_report_from_folder(prediction_folder,model_info)
+                # md_generator = AcademicReportGenerator()
+                # md_report_path = md_generator.generate_prediction_experiment_report_from_folder(prediction_folder,model_info)
                 
-                logger.info(f"Prediction reports generated via specialized generators: {html_report_path}, {md_report_path}")
+                logger.info(f"Prediction reports generated via specialized generators: {html_report_path}")
                 return html_report_path if html_report_path else ""
             else:
                 # Fallback for cases without prediction folder
@@ -1419,594 +1300,6 @@ class PredictionEngine:
             logger.error(f"Failed to generate prediction report: {str(e)}")
             return ""
     
-#     def _create_html_report_legacy(self, results: Dict[str, Any], input_data: pd.DataFrame, prediction_folder: Optional[Path] = None) -> str:
-#         """Create enhanced HTML content for prediction report with features, predictions, and uncertainty."""
-        
-#         # Get metadata
-#         metadata = results.get('prediction_metadata', {})
-#         num_samples = metadata.get('num_samples', len(input_data))
-#         if 'num_predictions' in results:
-#             num_samples = results['num_predictions']
-#         elif 'predictions' in results and results['predictions'] is not None:
-#             if isinstance(results['predictions'], (list, np.ndarray)):
-#                 num_samples = len(results['predictions'])
-#             else:
-#                 num_samples = 1  # Single prediction
-#         feature_names = metadata.get('feature_names', input_data.columns.tolist())
-        
-#         html = f"""<!DOCTYPE html>
-# <html>
-# <head>
-#     <title>Prediction Report - {results.get('model_id', 'Unknown')}</title>
-#     <style>
-#         body {{ font-family: Arial, sans-serif; margin: 20px; line-height: 1.6; }}
-#         .header {{ background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); color: white; padding: 20px; border-radius: 8px; margin-bottom: 20px; }}
-#         .section {{ margin: 25px 0; background: #f8f9fa; padding: 20px; border-radius: 8px; border-left: 4px solid #007bff; }}
-#         .metric {{ display: inline-block; margin: 10px; padding: 15px; background-color: #e3f2fd; border-radius: 6px; min-width: 150px; text-align: center; }}
-#         .metric strong {{ display: block; font-size: 1.2em; color: #1976d2; }}
-#         table {{ border-collapse: collapse; width: 100%; margin: 15px 0; }}
-#         th, td {{ border: 1px solid #ddd; padding: 12px; text-align: left; }}
-#         th {{ background-color: #f2f2f2; font-weight: bold; color: #333; }}
-#         tr:nth-child(even) {{ background-color: #f9f9f9; }}
-#         tr:hover {{ background-color: #f5f5f5; }}
-#         .feature-value {{ font-family: monospace; background-color: #f8f9fa; padding: 2px 6px; border-radius: 3px; }}
-#         .prediction-value {{ font-weight: bold; color: #28a745; }}
-#         .confidence-value {{ color: #dc3545; }}
-#         .high-confidence {{ color: #28a745; }}
-#         .medium-confidence {{ color: #ffc107; }}
-#         .low-confidence {{ color: #dc3545; }}
-#         h2 {{ color: #333; border-bottom: 2px solid #007bff; padding-bottom: 5px; }}
-#         h3 {{ color: #555; }}
-#     </style>
-# </head>
-# <body>
-#     <div class="header">
-#         <h1>🔮 ML Prediction Report</h1>
-#         <p><strong>Model ID:</strong> {results.get('model_id', 'Unknown')}</p>
-#         <p><strong>Task Type:</strong> {results.get('task_type', 'Unknown').title()}</p>
-#         <p><strong>Prediction Time:</strong> {results.get('prediction_metadata', {}).get('prediction_timestamp', 'Unknown')}</p>
-#     </div>
-    
-#     <div class="section">
-#         <h2>📊 Summary</h2>
-#         <div class="metric">
-#             <strong>{num_samples}</strong>
-#             <span>Total Predictions</span>
-#         </div>
-#         <div class="metric">
-#             <strong>{results.get('prediction_metadata', {}).get('prediction_time_seconds', 0.0):.3f}s</strong>
-#             <span>Processing Time</span>
-#         </div>
-#         <div class="metric">
-#             <strong>{len(feature_names)}</strong>
-#             <span>Features Used</span>
-#         </div>
-#         <div class="metric">
-#             <strong>{'Yes' if metadata.get('preprocessing_applied') else 'No'}</strong>
-#             <span>Preprocessing Applied</span>
-#         </div>
-#     </div>"""
-        
-#         # Add feature information section
-#         html += f"""
-#     <div class="section">
-#         <h2>🔧 Feature Information</h2>
-#         <p><strong>Total Features:</strong> {len(feature_names)}</p>
-#         <table>
-#             <tr><th>Feature Name</th><th>Sample Values</th></tr>"""
-        
-#         # Show feature values from input data
-#         for feature_name in feature_names:
-#             if feature_name in input_data.columns:
-#                 sample_values = input_data[feature_name].head(3).tolist()
-#                 # Handle both numeric and categorical features
-#                 formatted_values = []
-#                 for val in sample_values:
-#                     if isinstance(val, (int, float, np.number)) and not isinstance(val, bool):
-#                         formatted_values.append(f"<span class='feature-value'>{val:.4f}</span>")
-#                     else:
-#                         formatted_values.append(f"<span class='feature-value'>{val}</span>")
-#                 sample_str = ', '.join(formatted_values)
-#                 if len(input_data) > 3:
-#                     sample_str += ", ..."
-#                 html += f"<tr><td><strong>{feature_name}</strong></td><td>{sample_str}</td></tr>"
-        
-#         html += "</table></div>"
-
-#         # Add detailed predictions with features section
-#         html += f"""
-#     <div class="section">
-#         <h2>🎯 Detailed Predictions & Features</h2>
-#         <table>
-#             <tr><th>Sample #</th>"""
-        
-#         # Add feature columns
-#         for feature_name in feature_names[:5]:  # Show first 5 features to avoid too wide table
-#             html += f"<th>{feature_name}</th>"
-#         if len(feature_names) > 5:
-#             html += "<th>... More Features</th>"
-        
-#         html += "<th>Prediction</th>"
-        
-#         if results.get('confidence_scores'):
-#             html += "<th>Uncertainty/Confidence</th>"
-        
-#         html += "</tr>"
-        
-#         # Show detailed predictions with feature values
-#         # Use raw predictions for label mapping in HTML
-#         raw_predictions = results.get('raw_predictions', results.get('predictions', []))
-#         predictions_list = raw_predictions if isinstance(raw_predictions, (list, np.ndarray)) else [raw_predictions]
-        
-#         max_samples_to_show = min(10, len(predictions_list))
-#         for i in range(max_samples_to_show):
-#             pred = predictions_list[i]
-#             html += f"<tr><td><strong>#{i+1}</strong></td>"
-            
-#             # Add feature values
-#             for j, feature_name in enumerate(feature_names[:5]):
-#                 if feature_name in input_data.columns and i < len(input_data):
-#                     feature_val = input_data.iloc[i][feature_name]
-#                     # Handle both numeric and categorical features
-#                     if isinstance(feature_val, (int, float, np.number)):
-#                         html += f"<td><span class='feature-value'>{feature_val:.4f}</span></td>"
-#                     else:
-#                         html += f"<td><span class='feature-value'>{feature_val}</span></td>"
-#                 else:
-#                     html += "<td>-</td>"
-            
-#             if len(feature_names) > 5:
-#                 html += "<td>...</td>"
-            
-#             # Format prediction value properly - handle classification labels
-#             if results.get('task_type') == 'classification' and results.get('label_mapping'):
-#                 class_to_label = results.get('label_mapping', {}).get('class_to_label', {})
-#                 if isinstance(pred, (list, np.ndarray)):
-#                     # Multi-target classification
-#                     pred_labels = [class_to_label.get(int(p), f'Class_{int(p)}') for p in pred]
-#                     pred_str = ', '.join(pred_labels)
-#                 else:
-#                     # Single classification
-#                     pred_str = class_to_label.get(int(pred), f'Class_{int(pred)}')
-#             else:
-#                 # Regression or no label mapping
-#                 if isinstance(pred, (list, np.ndarray)):
-#                     pred_str = ', '.join([f"{float(p):.4f}" for p in pred])
-#                 else:
-#                     pred_str = f"{float(pred):.4f}"
-#             html += f"<td><span class='prediction-value'>{pred_str}</span></td>"
-            
-#             # Add confidence/uncertainty
-#             if results.get('confidence_scores'):
-#                 conf_score = results.get('confidence_scores', [])[i] if i < len(results.get('confidence_scores', [])) else 0
-#                 if isinstance(conf_score, (list, np.ndarray)):
-#                     conf_str = ', '.join([f"{float(c):.4f}" for c in conf_score])
-#                     conf_val = float(conf_score[0]) if len(conf_score) > 0 else 0.0
-#                 else:
-#                     conf_str = f"{float(conf_score):.4f}"
-#                     conf_val = float(conf_score)
-                
-#                 # Add color coding based on confidence level
-#                 conf_class = "high-confidence" if conf_val > 0.8 else "medium-confidence" if conf_val > 0.5 else "low-confidence"
-#                 html += f"<td><span class='confidence-value {conf_class}'>{conf_str}</span></td>"
-            
-#             html += "</tr>"
-        
-#         html += "</table></div>"
-
-#         # Add feature importance section if available
-#         if results.get('feature_importance'):
-#             html += """
-#     <div class="section">
-#         <h2>📈 Feature Importance</h2>
-#         <p>Features ranked by their importance in making predictions:</p>
-#         <table>
-#             <tr><th>Rank</th><th>Feature</th><th>Importance Score</th><th>Relative Importance</th></tr>"""
-            
-#             sorted_features = sorted(results['feature_importance'].items(), key=lambda x: x[1], reverse=True)
-#             max_importance = max(results['feature_importance'].values()) if results['feature_importance'] else 1.0
-            
-#             for rank, (feature, importance) in enumerate(sorted_features, 1):
-#                 relative_importance = (importance / max_importance) * 100
-#                 html += f"""<tr>
-#                     <td><strong>#{rank}</strong></td>
-#                     <td>{feature}</td>
-#                     <td>{importance:.6f}</td>
-#                     <td>{relative_importance:.1f}%</td>
-#                 </tr>"""
-#             html += "</table></div>"
-
-#         # Add saved files section if available
-#         if results.get('saved_files') and prediction_folder:
-#             html += """
-#     <div class="section">
-#         <h2>💾 Saved Files</h2>
-#         <table>
-#             <tr><th>File</th><th>Description</th><th>Path</th></tr>"""
-#             file_descriptions = {
-#                 'predictions_processed': 'Predictions in processed/normalized scale',
-#                 'predictions_original': 'Predictions in original scale',
-#                 'confidence_scores': 'Confidence/uncertainty scores',
-#                 'combined_results': 'Complete combined dataset with features and predictions',
-#                 'original_data': 'Original input features',
-#                 'processed_features': 'Preprocessed features'
-#             }
-#             for file_key, file_path in results['saved_files'].items():
-#                 file_name = Path(file_path).name
-#                 description = file_descriptions.get(file_key, 'Additional prediction data')
-#                 html += f"<tr><td><strong>{file_name}</strong></td><td>{description}</td><td><small>{file_path}</small></td></tr>"
-#             html += "</table></div>"
-        
-#         html += """
-#     <div class="section">
-#         <h2>ℹ️ Notes</h2>
-#         <ul>
-#             <li><strong>Predictions:</strong> Model output values for each input sample</li>
-#             <li><strong>Uncertainty/Confidence:</strong> Measure of prediction reliability (higher is more confident)</li>
-#             <li><strong>Feature Importance:</strong> How much each feature contributes to the model's decisions</li>
-#             <li><strong>Processing Time:</strong> Total time taken for data processing and prediction</li>
-#         </ul>
-#     </div>
-# </body>
-# </html>"""
-        
-#         return html
-    
-#     def _create_markdown_experiment_report_legacy(self, results: Dict[str, Any], input_data: pd.DataFrame, prediction_folder: Optional[Path] = None) -> str:
-#         """Create detailed Markdown experiment report."""
-#         from datetime import datetime
-        
-#         # Extract key information
-#         model_id = results.get('model_id', 'Unknown')
-#         prediction_id = results.get('prediction_id', 'unknown_prediction')
-#         task_type = results.get('task_type', 'unknown')
-#         timestamp = datetime.now().strftime('%Y-%m-%d %H:%M:%S')
-        
-#         # Get prediction metadata
-#         metadata = results.get('prediction_metadata', {})
-#         num_predictions = metadata.get('num_samples', len(input_data))
-#         data_shape = metadata.get('data_shape', 'N/A')
-#         processing_time = metadata.get('prediction_time_seconds', 0)
-#         preprocessing_applied = metadata.get('preprocessing_applied', False)
-        
-#         # Get feature and target information
-#         feature_names = input_data.columns.tolist()
-#         num_features = len(feature_names)
-        
-#         # Get real target names from model metadata
-#         model_metadata = results.get('model_metadata', {})
-#         if not model_metadata:
-#             # Try to get metadata from model manager
-#             try:
-#                 model_info = self.model_manager.get_model_info(model_id)
-#                 model_metadata = model_info
-#             except:
-#                 model_metadata = {}
-        
-#         real_target_names = model_metadata.get('target_name', [])
-#         if not real_target_names:
-#             real_target_names = model_metadata.get('target_column', [])
-        
-#         # Determine target information from predictions
-#         predictions = results.get('predictions', [])
-        
-#         # Handle both single predictions (float/int) and batch predictions (list)
-#         if isinstance(predictions, (list, np.ndarray)) and len(predictions) > 0:
-#             # Batch predictions
-#             sample_pred = predictions[0]
-#             if isinstance(sample_pred, (list, np.ndarray)):
-#                 num_targets = len(sample_pred)
-#                 # Use real target names if available, otherwise fallback to generic names
-#                 if real_target_names and len(real_target_names) == num_targets:
-#                     target_names = real_target_names
-#                 else:
-#                     target_names = [f"target_{i+1}" for i in range(num_targets)]
-#             else:
-#                 num_targets = 1
-#                 target_names = real_target_names[:1] if real_target_names else ["target"]
-#         elif isinstance(predictions, (int, float, np.number)):
-#             # Single prediction
-#             num_targets = 1
-#             target_names = real_target_names[:1] if real_target_names else ["target"]
-#             # Convert single prediction to list for consistency in downstream processing
-#             predictions = [predictions]
-#         else:
-#             # Default case
-#             num_targets = 1
-#             target_names = real_target_names[:1] if real_target_names else ["target"]
-#             if not isinstance(predictions, (list, np.ndarray)):
-#                 predictions = [predictions] if predictions is not None else []
-        
-#         # Calculate prediction statistics
-#         pred_stats = self._calculate_prediction_statistics_legacy(predictions, task_type, target_names)
-        
-#         # Start building the markdown report
-#         md_content = f"""# Prediction Experiment Report
-
-# **Generated on:** {timestamp}  
-# **Experiment Name:** {prediction_id}  
-# **Model ID:** `{model_id}`  
-# **Output Directory:** `trained_models/{model_id}/predictions/{prediction_id}`
-
-# ## Executive Summary
-
-# This report documents a comprehensive machine learning prediction experiment conducted using a pre-trained {task_type} model. The experiment involved preprocessing input data, making predictions, and providing detailed statistical analysis of the prediction results.
-
-# ### Key Results
-# - **Number of Predictions:** {num_predictions:,}
-# - **Feature Count:** {num_features}
-# - **Target Count:** {num_targets}
-# - **Model Type:** {task_type.title()}
-# - **Processing Time:** {processing_time:.3f} seconds
-
-# ---
-
-# ## 1. Experiment Setup
-
-# ### 1.1 Input Data Information
-
-# | Parameter | Value |
-# |-----------|-------|
-# | Number of Samples | {num_predictions:,} |
-# | Number of Features | {num_features} |
-# | Number of Targets | {num_targets} |
-# | Data Shape | {data_shape} |
-# | Data Type | Numerical (floating-point) |
-# | Preprocessing Applied | {'Yes' if preprocessing_applied else 'No'} |
-
-# ### 1.2 Feature Information
-
-# **Input Features ({num_features} columns):**
-#         {self._format_feature_list_legacy(feature_names)}
-
-# **Target Variables ({num_targets} column{'s' if num_targets > 1 else ''}):**
-#         {self._format_feature_list_legacy(target_names)}
-
-# ### 1.3 Model Information
-
-# | Component | Details |
-# |-----------|---------|
-# | **Model Type** | {task_type.title()} Model |
-# | **Model ID** | `{model_id}` |
-# | **Framework** | Random Forest (scikit-learn) |
-# | **Prediction Method** | {'Ensemble averaging' if task_type == 'regression' else 'Majority voting'} |
-
-# ---
-
-# ## 2. Prediction Results
-
-# ### 2.1 Prediction Statistics
-
-#         {self._format_prediction_statistics_md_legacy(pred_stats, task_type, target_names)}
-
-# ---
-
-# ## 3. Generated Files
-
-# | File | Description |
-# |------|-------------|"""
-        
-#         # Add information about saved files
-#         if results.get('saved_files') and prediction_folder:
-#             file_descriptions = {
-#                 'original_data': 'Original input data as provided',
-#                 'processed_features': 'Features after preprocessing/normalization',
-#                 'predictions_processed': 'Predictions in processed/normalized scale',
-#                 'predictions_original': 'Predictions transformed back to original scale',
-#                 'confidence_scores': 'Confidence/uncertainty scores for each prediction',
-#                 'combined_results': 'All data combined: features + predictions + confidence',
-#                 'metadata': 'Complete prediction metadata and configuration',
-#                 'html_report': 'Interactive HTML report with detailed analysis'
-#             }
-            
-#             # List the files that were actually saved
-#             saved_files = results.get('saved_files', {})
-#             for file_key, file_path in saved_files.items():
-#                 file_name = Path(file_path).name
-#                 description = file_descriptions.get(file_key, 'Prediction data file')
-#                 md_content += f"\n| `{file_name}` | {description} |"
-            
-#             # Add standard files
-#             md_content += f"\n| `prediction_experiment_report.md` | This detailed experiment report |"
-#             md_content += f"\n| `prediction_report.html` | Interactive HTML report |"
-#         else:
-#             md_content += f"\n| `prediction_results_{prediction_id}.csv` | Complete prediction results |"
-#             md_content += f"\n| `prediction_experiment_report.md` | This detailed experiment report |"
-        
-#         # Add feature importance section if available
-#         if results.get('feature_importance'):
-#             md_content += "\n\n---\n\n## 4. Feature Importance Analysis\n\n"
-#             md_content += "| Feature | Importance | Relative Contribution |\n"
-#             md_content += "|---------|------------|----------------------|\n"
-            
-#             feature_importance = results['feature_importance']
-#             total_importance = sum(feature_importance.values()) if feature_importance.values() else 1
-            
-#             for feature, importance in sorted(feature_importance.items(), key=lambda x: x[1], reverse=True):
-#                 relative_pct = (importance / total_importance) * 100 if total_importance > 0 else 0
-#                 md_content += f"| {feature} | {importance:.4f} | {relative_pct:.1f}% |\n"
-        
-#         # Add detailed prediction results section
-#         md_content += "\n\n---\n\n## 5. Detailed Prediction Results\n\n"
-#         md_content += "This section provides a comprehensive view of each prediction with corresponding input features and confidence scores.\n\n"
-        
-#         # Create a simple prediction table - use raw predictions for label mapping
-#         raw_predictions = results.get('raw_predictions', predictions)
-#         predictions_list = raw_predictions if isinstance(raw_predictions, (list, np.ndarray)) else [raw_predictions]
-#         confidence_scores = results.get('confidence_scores', [])
-        
-#         # Show up to 10 samples with key features
-#         max_samples_to_show = min(10, len(predictions_list))
-#         feature_cols = feature_names[:4]  # Show first 4 features for readability
-        
-#         md_content += "### Feature Values and Predictions\n\n"
-        
-#         # Create table header
-#         md_content += "| Sample | "
-#         for fname in feature_cols:
-#             md_content += f"{fname} | "
-#         if len(feature_names) > 4:
-#             md_content += "... | "
-#         prediction_label = "Prediction" + ("s" if num_targets > 1 else "")
-#         md_content += f"{prediction_label} | Confidence |\n"
-        
-#         # Create separator
-#         md_content += "|--------|"
-#         for _ in feature_cols:
-#             md_content += "--------|"
-#         if len(feature_names) > 4:
-#             md_content += "-----|"
-#         md_content += "-----------|----------|\n"
-        
-#         # Add data rows
-#         for i in range(max_samples_to_show):
-#             pred = predictions_list[i] if i < len(predictions_list) else 0
-#             conf = confidence_scores[i] if i < len(confidence_scores) else 0.0
-            
-#             md_content += f"| **#{i+1}** |"
-            
-#             # Add feature values
-#             for fname in feature_cols:
-#                 if fname in input_data.columns and i < len(input_data):
-#                     feature_val = input_data.iloc[i][fname]
-#                     if isinstance(feature_val, (int, float, np.number)) and not isinstance(feature_val, bool):
-#                         md_content += f" {feature_val:.3f} |"
-#                     else:
-#                         md_content += f" {feature_val} |"
-#                 else:
-#                     md_content += " - |"
-            
-#             if len(feature_names) > 4:
-#                 md_content += " ... |"
-            
-#             # Add prediction - handle classification labels
-#             if task_type == 'classification' and results.get('label_mapping'):
-#                 class_to_label = results['label_mapping'].get('class_to_label', {})
-#                 if isinstance(pred, (list, np.ndarray)):
-#                     # Multi-target classification
-#                     pred_labels = [class_to_label.get(int(p), f'Class_{int(p)}') for p in pred]
-#                     pred_str = ", ".join(pred_labels)
-#                 else:
-#                     # Single classification
-#                     pred_str = class_to_label.get(int(pred), f'Class_{int(pred)}')
-#             else:
-#                 # Regression or no label mapping
-#                 if isinstance(pred, (list, np.ndarray)):
-#                     # Safely format each prediction - handle both numeric and string values
-#                     formatted_preds = []
-#                     for p in pred:
-#                         try:
-#                             formatted_preds.append(f"{float(p):.4f}")
-#                         except (ValueError, TypeError):
-#                             formatted_preds.append(str(p))
-#                     pred_str = ", ".join(formatted_preds)
-#                 else:
-#                     # Safely format prediction - handle both numeric and string values
-#                     try:
-#                         pred_str = f"{float(pred):.4f}"
-#                     except (ValueError, TypeError):
-#                         pred_str = str(pred)
-#             md_content += f" {pred_str} |"
-            
-#             # Add confidence
-#             if isinstance(conf, (list, np.ndarray)):
-#                 conf_str = f"{conf[0]:.3f}" if len(conf) > 0 else "N/A"
-#             else:
-#                 conf_str = f"{conf:.3f}"
-#             md_content += f" {conf_str} |\n"
-        
-#         if len(predictions_list) > max_samples_to_show:
-#             md_content += f"\n*Showing {max_samples_to_show} of {len(predictions_list)} total predictions.*\n"
-        
-#         md_content += "\n### Interpretation Guide\n\n"
-#         if task_type == 'regression':
-#             md_content += "- **Prediction Values**: Continuous numerical predictions representing the target variable\n"
-#         else:
-#             md_content += "- **Prediction Values**: Class labels or probabilities for classification\n"
-        
-#         md_content += "- **Confidence Scores**: Range from 0.0 (low confidence) to 1.0 (high confidence)\n"
-#         md_content += "  - **≥0.8**: High confidence - Very reliable predictions\n"
-#         md_content += "  - **0.5-0.8**: Medium confidence - Moderately reliable\n"
-#         md_content += "  - **<0.5**: Low confidence - Review recommended\n"
-        
-#         # Add confidence analysis if available
-#         if results.get('confidence_scores'):
-#             md_content += "\n\n---\n\n## 6. Confidence Analysis\n\n"
-            
-#             # Add confidence calculation methodology
-#             md_content += "### 5.1 Confidence Calculation Method\n\n"
-            
-#             task_type = results.get('task_type', 'unknown')
-#             if task_type == 'classification':
-#                 md_content += "**Classification Confidence Calculation:**\n"
-#                 md_content += "- **Method**: Maximum class probability from model predictions\n"
-#                 md_content += "- **Formula**: `confidence = max(class_probabilities)`\n"
-#                 md_content += "- **Range**: 0-1, where values closer to 1 indicate high certainty in the predicted class\n"
-#                 md_content += "- **Interpretation**: Higher values mean the model is more confident about the predicted class\n\n"
-#             else:
-#                 md_content += "**Regression Confidence Calculation:**\n"
-#                 md_content += "- **Primary Method**: Prediction variance across individual trees in Random Forest ensemble\n"
-#                 md_content += "- **Formula**: `confidence = 1 / (1 + variance_across_trees)`\n"
-#                 md_content += "- **Range**: 0-1, where higher values indicate more confident predictions\n"
-#                 md_content += "- **Multi-target Handling**: For models with multiple targets, confidence is averaged across all targets\n"
-#                 md_content += "- **Fallback Method**: For non-ensemble models, uses inverse relationship with prediction magnitude\n\n"
-                
-#                 md_content += "**Technical Details:**\n"
-#                 md_content += "- Each tree in the Random Forest makes an independent prediction\n"
-#                 md_content += "- Variance across these individual predictions indicates uncertainty\n"
-#                 md_content += "- Low variance (trees agree) → High confidence\n"
-#                 md_content += "- High variance (trees disagree) → Low confidence\n\n"
-            
-#             md_content += "### 5.2 Confidence Statistics\n\n"
-#             confidence_stats = self._analyze_confidence_scores_legacy(results['confidence_scores'])
-#             md_content += f"**Mean Confidence:** {confidence_stats['mean']:.3f}  \n"
-#             md_content += f"**Standard Deviation:** {confidence_stats['std']:.3f}  \n"
-#             md_content += f"**Min Confidence:** {confidence_stats['min']:.3f}  \n"
-#             md_content += f"**Max Confidence:** {confidence_stats['max']:.3f}  \n\n"
-            
-#             md_content += "### 5.3 Confidence Distribution\n\n"
-#             md_content += "| Confidence Level | Count | Percentage | Description |\n"
-#             md_content += "|------------------|-------|------------|-------------|\n"
-#             md_content += f"| High (≥0.8) | {confidence_stats['high_count']} | {confidence_stats['high_pct']:.1f}% | Very reliable predictions |\n"
-#             md_content += f"| Medium (0.5-0.8) | {confidence_stats['medium_count']} | {confidence_stats['medium_pct']:.1f}% | Moderately reliable predictions |\n"
-#             md_content += f"| Low (<0.5) | {confidence_stats['low_count']} | {confidence_stats['low_pct']:.1f}% | Uncertain predictions - review recommended |\n\n"
-            
-#             md_content += "### 5.4 Confidence Interpretation Guide\n\n"
-#             if task_type == 'classification':
-#                 md_content += "**For Classification Models:**\n"
-#                 md_content += "- **High Confidence (≥0.8)**: Strong certainty in predicted class\n"
-#                 md_content += "- **Medium Confidence (0.5-0.8)**: Moderate certainty, acceptable for most applications\n"
-#                 md_content += "- **Low Confidence (<0.5)**: Uncertain prediction, consider:\n"
-#                 md_content += "  - Reviewing input features for anomalies\n"
-#                 md_content += "  - Gathering more training data for similar cases\n"
-#                 md_content += "  - Using ensemble of multiple models\n\n"
-#             else:
-#                 md_content += "**For Regression Models:**\n"
-#                 md_content += "- **High Confidence (≥0.8)**: Trees in ensemble show strong agreement\n"
-#                 md_content += "- **Medium Confidence (0.5-0.8)**: Moderate agreement, reliable for most applications\n"
-#                 md_content += "- **Low Confidence (<0.5)**: High prediction variance, may indicate:\n"
-#                 md_content += "  - Input data outside training distribution\n"
-#                 md_content += "  - Insufficient training data for similar cases\n"
-#                 md_content += "  - High inherent noise in target variable\n"
-#                 md_content += "  - Model complexity mismatch with data complexity\n\n"
-        
-#         # Add footer
-#         md_content += f"\n\n---\n\n*Report generated on {timestamp}*\n"
-#         md_content += f"*MCP Random Forest Tool - Prediction Experiment Report v1.0.0*\n"
-        
-#         # Save markdown report to file if prediction folder is provided
-#         if prediction_folder:
-#             try:
-#                 report_path = prediction_folder / "prediction_experiment_report.md"
-#                 with open(report_path, 'w', encoding='utf-8') as f:
-#                     f.write(md_content)
-#                 logger.info(f"Markdown experiment report saved to: {report_path}")
-#                 return str(report_path)
-#             except Exception as e:
-#                 logger.error(f"Failed to save markdown report: {e}")
-#                 return md_content
-#         else:
-#             return md_content
     
     def _format_feature_list_legacy(self, features: List[str]) -> str:
         """Format feature list for markdown."""

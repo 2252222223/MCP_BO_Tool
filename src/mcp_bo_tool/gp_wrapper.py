@@ -194,7 +194,7 @@ class GPWrapper:
         """
         if self.target_dimension == 1:
             if self.outcome_transform:
-                model = SingleTaskGP(train_X, train_Y, outcome_transform=Standardize(m=1))
+                model = SingleTaskGP(train_X, train_Y)
             else:
                 model = SingleTaskGP(train_X, train_Y)
             mll = ExactMarginalLogLikelihood(model.likelihood, model)
@@ -205,7 +205,7 @@ class GPWrapper:
                 if self.outcome_transform:
                     models.append(
                         SingleTaskGP(
-                            train_X, train_Y[..., i:i+1], outcome_transform=Standardize(m=1)
+                            train_X, train_Y[..., i:i+1]
                         )
                     )
                 else:
@@ -494,6 +494,32 @@ class GPWrapper:
                 return predictions, std
             else:
                 return predictions
+    
+    def posterior(self, X: Union[np.ndarray, pd.DataFrame]):
+        """
+        Get the posterior distribution for predictions.
+        
+        Args:
+            X: Feature matrix for prediction
+            
+        Returns:
+            Posterior distribution object
+        """
+        if not self.is_fitted:
+            raise ValueError("Model must be fitted before getting posterior")
+            
+        # Prepare features (same as predict method)
+        X_array, _ = self._prepare_features(X)
+        
+        # Scale features
+        X_scaled = self._scale_features(X_array, fit_scaler=False)
+        
+        # Convert to tensor
+        test_X = torch.tensor(X_scaled, **self.tkwargs)
+        
+        # Get posterior
+        self.model.eval()
+        return self.model.posterior(test_X)
                 
     def evaluate(self, X: Union[np.ndarray, pd.DataFrame], y_true: np.ndarray) -> Dict[str, float]:
         """
@@ -906,7 +932,7 @@ class GPWrapper:
                                     "Model loaded from old safe format requires initialization. "
                                     "Please call wrapper.initialize_loaded_model(X_train, y_train) first."
                                 )
-                            return self.wrapper.model.predict(X, return_std=return_std)
+                            return self.wrapper.predict(X, return_std=return_std)
                             
                         def posterior(self, X):
                             if not self._initialized:
