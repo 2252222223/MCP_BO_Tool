@@ -10,6 +10,7 @@
 - 候选空间评估和排序
 - 预测值和不确定性量化
 - 与现有模型管理系统集成
+- 知识增强推理功能
 """
 
 import logging
@@ -26,13 +27,17 @@ import uuid
 from botorch.acquisition import ExpectedImprovement, ProbabilityOfImprovement, UpperConfidenceBound
 from botorch.acquisition.multi_objective.monte_carlo import (
     qExpectedHypervolumeImprovement,
-    qNoisyExpectedHypervolumeImprovement,
+    qNoisyExpectedHypervolumeImprovement
 )
+from botorch.acquisition.multi_objective.logei import qLogNoisyExpectedHypervolumeImprovement,qLogExpectedHypervolumeImprovement
 from botorch.utils.multi_objective.box_decompositions.non_dominated import (
     FastNondominatedPartitioning,
 )
 from botorch.sampling.normal import SobolQMCNormalSampler
 from botorch.utils.multi_objective import is_non_dominated, infer_reference_point
+
+
+device = torch.device("cuda" if torch.cuda.is_available() else "cpu")
 
 # 复用现有模块
 from .model_manager import ModelManager
@@ -40,6 +45,7 @@ from .data_preprocessing import DataPreprocessor
 from .gp_wrapper import GPWrapper
 from .prediction import PredictionEngine
 from .data_utils import DataProcessor
+from .knowledge_enhanced_reasoning import KnowledgeEnhancedReasoning
 # 配置常量
 TKWARGS = {
     "dtype": torch.double,
@@ -72,13 +78,17 @@ class ActiveLearningEngine:
         self.prediction_engine = PredictionEngine(str(models_dir))
         self.data_preprocessor = DataPreprocessor()
         self.data_processor = DataProcessor()
+        self.knowledge_reasoning = KnowledgeEnhancedReasoning(str(models_dir))
+        
         # 支持的获取函数
         self.supported_acquisition_functions = [
             "EI",       # Expected Improvement
             "UCB",      # Upper Confidence Bound  
             "PI",       # Probability of Improvement
             "qEHVI",    # q-Expected Hypervolume Improvement
-            "qNEHVI"    # q-Noisy Expected Hypervolume Improvement
+            "qNEHVI",    # q-Noisy Expected Hypervolume Improvement
+            "qLogNEHVI",    # q-Log Noisy Expected Hypervolume Improvement
+            "qLogEHVI"    # q-Log Expected Hypervolume Improvement
         ]
         
         logger.info(f"Initialized active learning engine, model directory: {models_dir}")
@@ -94,8 +104,13 @@ class ActiveLearningEngine:
         beta: float = 0.1,
         reference_point: Optional[List[float]] = None,
         top_k: Optional[int] = None,
+        random_selection_ratio: Optional[float] = 0.3,
+        random_selection_count: Optional[int] = None,
+        enable_random_selection: Optional[bool] = None,
         save_results: bool = True,
-        output_dir: Optional[str] = None
+        output_dir: Optional[str] = None,
+        knowledge_enhanced_reasoning: bool = False,
+        background_description: Optional[str] = None
     ) -> Dict[str, Any]:
         """
         Execute active learning evaluation
@@ -105,12 +120,17 @@ class ActiveLearningEngine:
             acquisition_function: Name of the acquisition function ("EI", "UCB", "PI", "qEHVI", "qNEHVI")
             candidate_space: Candidate space data (n_candidates, n_features)
             feature_names: List of feature names
-            optimization_direction: Direction of optimization ("max" or "min")
+            optimization_direction: Optimization direction ("max" or "min"). For multi-objective optimization, only "max" is supported.
             beta: Exploration parameter for the UCB acquisition function
             reference_point: Reference point for multi-objective optimization
             top_k: Return the top-k best candidate points, None means return all
+            random_selection_ratio: Ratio of top candidates to consider for random selection (default: 0.3 = top 30%)
+            random_selection_count: Number of candidates to randomly select from top ratio (default: same as top_k)
+            enable_random_selection: Whether to enable random selection (default: auto-enable when candidates > 100)
             save_results: Whether to save results
             output_dir: Custom output directory
+            knowledge_enhanced_reasoning: Whether to enable knowledge-enhanced reasoning using LLM
+            background_description: Background description for the domain/problem context
             
         Returns:
             A dictionary containing predicted values, uncertainties, and ranking results
@@ -121,6 +141,9 @@ class ActiveLearningEngine:
             
             logger.info(f"Active learning evaluation - model: {model_id}, acquisition function: {acquisition_function}")
             
+            # 验证知识增强推理参数
+            KnowledgeEnhancedReasoning.validate_parameters(knowledge_enhanced_reasoning, background_description)
+            
             # 验证获取函数
             if acquisition_function not in self.supported_acquisition_functions:
                 raise ValueError(f"不支持的获取函数: {acquisition_function}. "
@@ -129,9 +152,14 @@ class ActiveLearningEngine:
             # 加载模型和元数据
             model, model_info = self._load_model_and_info(model_id)
             target_dimension = model_info.get("target_dimension")
+            
+            # 验证多目标优化的参数
+            if target_dimension > 1 and optimization_direction == "min":
+                raise ValueError("多目标优化只支持最大化 (optimization_direction='max')，不支持最小化")
+            
             #判断获取函数是否合理
             if target_dimension == 1:
-                if acquisition_function in ["qEHVI", "qNEHVI"]:
+                if acquisition_function in ["qEHVI", "qNEHVI", "qLogEHVI", "qLogNEHVI"]:
                     raise ValueError("单目标优化不能使用qEHVI和qNEHVI")
             else:
                 if acquisition_function in ["EI", "PI", "UCB"]:
@@ -183,8 +211,31 @@ class ActiveLearningEngine:
                 model_info=model_info,
                 candidate_data_original=candidate_data_original,
                 preprocessor=self._load_preprocessing_pipeline(model_id), # Pass preprocessor
-                top_k=top_k
+                top_k=top_k,
+                random_selection_ratio=random_selection_ratio,
+                random_selection_count=random_selection_count,
+                enable_random_selection=enable_random_selection
             )
+            
+            # 知识增强推理（如果启用）
+            if knowledge_enhanced_reasoning:
+                logger.info("开始执行知识增强推理...")
+                try:
+                    enhanced_results = self.knowledge_reasoning.perform_reasoning(
+                        model_id=model_id,
+                        model_info=model_info,
+                        sorted_results=sorted_results,
+                        background_description=background_description,
+                        candidate_feature_names=candidate_feature_names
+                    )
+                    # 更新sorted_results中的候选点排序
+                    sorted_results["ranked_candidates"] = enhanced_results["llm_recommended_candidates"]
+                    sorted_results["selection_strategy"] = enhanced_results["selection_strategy"]
+                    sorted_results["llm_reasoning"] = enhanced_results["llm_reasoning"]
+                    sorted_results["prompt_used"] = enhanced_results["prompt_used"]
+                    logger.info("知识增强推理完成")
+                except Exception as e:
+                    logger.warning(f"知识增强推理失败，使用原始排序结果: {e}")
             
             # 构建结果
             results = {
@@ -201,6 +252,7 @@ class ActiveLearningEngine:
                     "timestamp": datetime.now().isoformat()
                 },
                 "ranked_candidates": sorted_results["ranked_candidates"],
+                "selection_strategy": sorted_results["selection_strategy"],
                 "acquisition_function_parameters": {
                     "function_name": acquisition_function,
                     "beta": beta if acquisition_function == "UCB" else None,
@@ -375,32 +427,28 @@ class ActiveLearningEngine:
         train_labels = None
         calculated_reference_point = None
         
-        if model_id and acquisition_function in ["EI", "PI", "qEHVI", "qNEHVI"]:
+        if model_id and acquisition_function in ["EI", "PI", "qEHVI", "qNEHVI", "qLogEHVI", "qLogNEHVI"]:
             try:
                 X_baseline, train_labels = self._get_training_data(model_id, model_info)
                 logger.info(f"成功获取训练数据 - X_baseline: {X_baseline.shape}, train_predictions: {train_labels.shape}")
             except Exception as e:
-                logger.warning(f"获取训练数据失败: {e}，使用备用方案")
-                train_labels = self._get_training_predictions(model, model_info)
+                logger.warning(f"获取训练数据失败: {e}")
+
         
         # 获取最佳观测值（用于EI和PI）
         best_observed_value = None
         if acquisition_function in ["EI", "PI"]:
-            if train_labels is not None:
-                best_observed_value = train_labels.max()
-                logger.info(f"从训练数据获取最佳观测值: {best_observed_value.item()}")
-            else:
-                best_observed_value = self._get_best_observed_value(model_id)
+            best_observed_value = self._get_best_observed_value(model_id, optimization_direction)
         
         # 计算参考点（用于多目标获取函数）
-        if acquisition_function in ["qEHVI", "qNEHVI"]:
+        if acquisition_function in ["qEHVI", "qNEHVI", "qLogEHVI", "qLogNEHVI"]:
             if reference_point is not None:
                 # 使用用户提供的参考点
                 calculated_reference_point = reference_point
                 logger.info(f"使用用户提供的参考点: {calculated_reference_point}")
             elif train_labels is not None:
                 # 使用find_reference_point函数计算参考点
-                calculated_reference_point = find_reference_point(train_labels)
+                calculated_reference_point = find_reference_point(train_labels, optimization_direction)
                 logger.info(f"使用find_reference_point计算参考点: {calculated_reference_point}")
             else:
                 logger.warning("无法获取训练数据来计算参考点，使用默认值")
@@ -444,45 +492,64 @@ class ActiveLearningEngine:
         beta: float = 0.1,
         optimization_direction: str = "max"
     ):
-        """创建获取函数"""
+        """创建获取函数（优化方向已在best_observed_value和reference_point中处理）"""
         
-        maximize = (optimization_direction == "max")
-        
+        logger.info(f"创建获取函数: {acquisition_function}")
+        # 所有获取函数都按最大化方式工作，因为优化方向已经在前面处理了
         if acquisition_function == "EI":
             if best_observed_value is None:
                 raise ValueError("EI获取函数需要best_observed_value")
-            return ExpectedImprovement(model=model, best_f=best_observed_value, maximize=maximize)
+            if optimization_direction == "min":
+                return ExpectedImprovement(model=model, best_f=best_observed_value, maximize=False)
+            else:
+                return ExpectedImprovement(model=model, best_f=best_observed_value, maximize=True)
         
         elif acquisition_function == "UCB":
-            return UpperConfidenceBound(model=model, beta=beta, maximize=maximize)
+            if optimization_direction == "min":
+                return UpperConfidenceBound(model=model, beta=beta, maximize=False)
+            else:
+                return UpperConfidenceBound(model=model, beta=beta, maximize=True)
         
         elif acquisition_function == "PI":
             if best_observed_value is None:
                 raise ValueError("PI获取函数需要best_observed_value")
-            return ProbabilityOfImprovement(model=model, best_f=best_observed_value, maximize=maximize)
+            
+            if optimization_direction == "min":
+                return ProbabilityOfImprovement(model=model, best_f=best_observed_value, maximize=False)
+            else:
+                return ProbabilityOfImprovement(model=model, best_f=best_observed_value, maximize=True)
         
         elif acquisition_function == "qEHVI":
             if train_labels is None or reference_point is None:
                 raise ValueError("qEHVI获取函数需要train_labels和reference_point")
             
             ref_point_tensor = torch.tensor(reference_point, **TKWARGS)
+            # 多目标优化只支持最大化，不需要调整训练标签
             partitioning = FastNondominatedPartitioning(ref_point=ref_point_tensor, Y=train_labels)
-            
             return qExpectedHypervolumeImprovement(
                 model=model,
                 ref_point=ref_point_tensor,
-                partitioning=partitioning
+                partitioning=partitioning,
             )
-        
-        elif acquisition_function == "qNEHVI":
+        elif acquisition_function == "qLogEHVI":
             if train_labels is None or reference_point is None:
-                raise ValueError("qNEHVI获取函数需要train_labels和reference_point")
+                raise ValueError("qLogEHVI获取函数需要train_labels和reference_point")
             
             ref_point_tensor = torch.tensor(reference_point, **TKWARGS)
+            partitioning = FastNondominatedPartitioning(ref_point=ref_point_tensor, Y=train_labels)
+
+            return qLogExpectedHypervolumeImprovement(
+                  model=model,
+                ref_point=ref_point_tensor,
+                partitioning=partitioning,
+            )
+        elif acquisition_function == "qNEHVI":
+            if reference_point is None:
+                raise ValueError("qNEHVI获取函数需要reference_point")
             
-            # 使用传入的X_baseline，如果没有则尝试从模型获取
+            ref_point_tensor = torch.tensor(reference_point, **TKWARGS)
             baseline_X = X_baseline
-            qnehvi_sampler = SobolQMCNormalSampler(sample_shape=torch.Size([1]))
+            qnehvi_sampler = SobolQMCNormalSampler(sample_shape=torch.Size([50]))
             
             return qNoisyExpectedHypervolumeImprovement(
                 model=model,
@@ -491,17 +558,39 @@ class ActiveLearningEngine:
                 prune_baseline=True,
                 sampler=qnehvi_sampler
             )
-        
+        elif acquisition_function == "qLogNEHVI":
+            if reference_point is None:
+                raise ValueError("qLogNEHVI获取函数需要reference_point")
+            
+            ref_point_tensor = torch.tensor(reference_point, **TKWARGS)
+            baseline_X = X_baseline
+            qnehvi_sampler = SobolQMCNormalSampler(sample_shape=torch.Size([50]))
+
+            return qLogNoisyExpectedHypervolumeImprovement(
+                model=model,
+                ref_point=ref_point_tensor,
+                X_baseline=baseline_X,
+                prune_baseline=True,
+                sampler=qnehvi_sampler
+            )
         else:
             raise ValueError(f"不支持的获取函数: {acquisition_function}")
     
-    def _get_best_observed_value(self, model_id) -> torch.Tensor:
-        """获取最佳观测值"""
-        original_data_path = self.models_dir / model_id / "original_data.csv"
+    def _get_best_observed_value(self, model_id: str, optimization_direction: str = "max") -> torch.Tensor:
+        """获取最佳观测值，根据优化方向调整"""
+        original_data_path = self.models_dir / model_id / "processed_data" / "processed_data.csv"
         original_data = pd.read_csv(original_data_path)
         original_data = original_data[original_data.columns[-1]].values
-        best_value = original_data.max()
-        logger.info(f"从原始数据中获取最佳观测值: {best_value.item()}")
+        
+        if optimization_direction == "max":
+            best_value = original_data.max()
+            logger.info(f"最大化：从原始数据中获取最佳观测值: {best_value.item()}")
+        else:  # direction == "min"
+            # 对于最小化，获取最小值并取负数
+            min_value = original_data.min()
+            best_value = min_value  # 取负数，使获取函数能够按最大化处理
+            logger.info(f"最小化：从原始数据中获取最小值 {min_value.item()}")
+        
         return torch.tensor(best_value, **TKWARGS)
 
     
@@ -562,21 +651,68 @@ class ActiveLearningEngine:
         model_info: Dict[str, Any],
         candidate_data_original: pd.DataFrame,
         preprocessor: Optional[DataPreprocessor] = None,
-        top_k: Optional[int] = None
+        top_k: Optional[int] = None,
+        random_selection_ratio: Optional[float] = 0.3,
+        random_selection_count: Optional[int] = None,
+        enable_random_selection: Optional[bool] = None
     ) -> Dict[str, Any]:
         """排序候选点"""
         
         # 按获取函数分数排序（从高到低）
         sorted_indices = np.argsort(-acquisition_scores)
         
-        # 限制返回数量
-        if top_k is not None:
-            sorted_indices = sorted_indices[:top_k]
+        # 确定是否启用随机选择
+        total_candidates = len(sorted_indices)
+        if enable_random_selection is None:
+            # 当候选空间大于100时自动启用随机选择
+            use_random_selection = total_candidates > 100
+        else:
+            use_random_selection = enable_random_selection
+        
+        # 初始化变量
+        top_ratio_count = 0
+        
+        # 选择候选点
+        if use_random_selection and random_selection_ratio is not None:
+            # 使用随机选择策略
+            # 计算前30%（或指定比例）的候选点数量
+            top_ratio_count = max(1, int(total_candidates * random_selection_ratio))
+            top_candidates_indices = sorted_indices[:top_ratio_count]
+            
+            # 确定要随机选择的数量
+            if random_selection_count is not None:
+                num_to_select = min(random_selection_count, len(top_candidates_indices))
+            elif top_k is not None:
+                num_to_select = min(top_k, len(top_candidates_indices))
+            else:
+                num_to_select = len(top_candidates_indices)
+            
+            # 从前30%中随机选择
+            np.random.seed(42)  # 设置随机种子确保可重现性
+            selected_indices = np.random.choice(
+                top_candidates_indices, 
+                size=num_to_select, 
+                replace=False
+            )
+            
+            # 按原始排序重新排列选中的候选点
+            selected_indices = selected_indices[np.argsort(-acquisition_scores[selected_indices])]
+            
+            logger.info(f"随机选择模式: 从前{int(random_selection_ratio*100)}%的候选点({top_ratio_count}个)中随机选择{num_to_select}个")
+            
+        else:
+            # 使用传统的top-k选择
+            if top_k is not None:
+                selected_indices = sorted_indices[:top_k]
+            else:
+                selected_indices = sorted_indices
+            
+            logger.info(f"Top-K选择模式: 选择前{len(selected_indices)}个候选点")
         
         # 构建排序结果
         ranked_candidates = []
         
-        for rank, idx in enumerate(sorted_indices):
+        for rank, idx in enumerate(selected_indices):
             # 获取原始特征值（使用候选数据DataFrame的相应行）
             original_features = candidate_data_original.iloc[idx]
             
@@ -624,7 +760,24 @@ class ActiveLearningEngine:
         
         logger.info(f"排序完成，返回前 {len(ranked_candidates)} 个候选点")
         
-        return {"ranked_candidates": ranked_candidates}
+        # 构建选择策略信息
+        selection_strategy = {
+            "method": "random_selection" if use_random_selection and random_selection_ratio is not None else "top_k",
+            "total_candidates": total_candidates,
+            "selected_count": len(ranked_candidates)
+        }
+        
+        if use_random_selection and random_selection_ratio is not None:
+            selection_strategy.update({
+                "top_ratio": random_selection_ratio,
+                "top_ratio_count": top_ratio_count,
+                "random_seed": 42
+            })
+        
+        return {
+            "ranked_candidates": ranked_candidates,
+            "selection_strategy": selection_strategy
+        }
     
     def _save_evaluation_results(
         self,
@@ -854,17 +1007,28 @@ class ActiveLearningEngine:
             logger.error(f"保存还原结果表格失败: {str(e)}")
 
 
-def find_reference_point(observed_values: torch.Tensor) -> torch.Tensor:
+def find_reference_point(observed_values: torch.Tensor, optimization_direction: str = "max") -> torch.Tensor:
     """
-    寻找多目标优化的参考点
+    寻找多目标优化的参考点，多目标优化只支持最大化
     
     Args:
         observed_values: 观测值张量 (n_points, n_objectives)
+        optimization_direction: 优化方向，多目标优化只支持"max"
         
     Returns:
         参考点张量
     """
+    # 多目标优化只支持最大化，不需要调整观测值
+    if optimization_direction != "max":
+        raise ValueError("多目标优化只支持最大化 (optimization_direction='max')")
+    
+    # 直接使用原始观测值计算参考点
     pareto_mask = is_non_dominated(observed_values)
     pareto_points = observed_values[pareto_mask]
+
     reference_point = infer_reference_point(pareto_points)
+    
+    logger.info(f"优化方向: {optimization_direction}")
+    logger.info(f"参考点: {reference_point}")
+    
     return reference_point 

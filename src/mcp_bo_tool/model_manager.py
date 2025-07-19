@@ -324,7 +324,7 @@ class ModelManager:
             Loaded model object
         """
         model_path = Path(model_path)
-        
+
         if model_format == 'pytorch':
             try:
                 import torch

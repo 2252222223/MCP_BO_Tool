@@ -1,3 +1,0 @@
-Error occurred during prediction:
-Error message: 'collections.OrderedDict' object has no attribute 'predict'
-Timestamp: 2025-07-17T05:50:03.799840

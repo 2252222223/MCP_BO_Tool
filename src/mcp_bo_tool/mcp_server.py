@@ -101,6 +101,7 @@ async def train_gp_model(
         validate_data: Whether to run data validation
         save_model: Whether to persist the trained model
         scaling_method: Feature scaling method ('standard', ...)
+        note: If it is multi-objective optimization, only maximization is supported. If minimization is required for a particular objective dimension, please multiply the corresponding target dimension in the training set by -1.
 
     Returns:
         Dictionary with training result and metadata
@@ -326,9 +327,6 @@ def test_predict_from_values():
     print(result)
 
 
-
-
-
 @mcp.tool()
 async def active_learning_evaluation(
     model_id: str,
@@ -339,23 +337,33 @@ async def active_learning_evaluation(
     beta: float = 0.1,
     reference_point: Optional[List[float]] = None,
     top_k: Optional[int] = 10,
+    random_selection_ratio: Optional[float] = 0.3,
+    random_selection_count: Optional[int] = None,
+    enable_random_selection: Optional[bool] = None,
     save_results: bool = True,
-    output_dir: Optional[str] = None
+    output_dir: Optional[str] = None,
+    knowledge_enhanced_reasoning: bool = False,
+    background_description: Optional[str] = None
 ) -> Dict[str, Any]:
     """
    This tool is used to evaluate the performance of the trained model using active learning.
     
     Args:
         model_id: Unique identifier of the trained model  
-        acquisition_function: Name of the acquisition function ("EI", "UCB", "PI", "qEHVI", "qNEHVI")  
+        acquisition_function: Name of the acquisition function ("EI", "UCB", "PI", "qEHVI", "qNEHVI", "qLogNEHVI")  
         candidate_space: Candidate space data, can be a 2D list or a CSV file path  
         feature_names: List of feature names (if candidate_space is a list and has no column names)  
-        optimization_direction: Direction of optimization ("max" or "min")  
+        optimization_direction: Optimization direction ("max" or "min"). For multi-objective optimization, only "max" is supported.
         beta: Exploration parameter for the UCB acquisition function  
         reference_point: Reference point for multi-objective optimization  
-        top_k: Return the top-k best candidate points, None means return all  
+        top_k: Return the top-k best candidate points, None means return all
+        random_selection_ratio: Ratio of top candidates to consider for random selection (default: 0.3 = top 30%)
+        random_selection_count: Number of candidates to randomly select from top ratio (default: same as top_k)
+        enable_random_selection: Whether to enable random selection (default: auto-enable when candidates > 100)
         save_results: Whether to save the results  
-        output_dir: Custom output directory  
+        output_dir: Custom output directory
+        knowledge_enhanced_reasoning: Whether to enable knowledge-enhanced reasoning using LLM (default: False)
+        background_description: Background description for the domain/problem context (required when knowledge_enhanced_reasoning=True)
         
     Returns:
         A dictionary containing sorted candidate points, predicted values, uncertainties, and acquisition function scores
@@ -377,8 +385,13 @@ async def active_learning_evaluation(
                 beta=beta,
                 reference_point=reference_point,
                 top_k=top_k,
+                random_selection_ratio=random_selection_ratio,
+                random_selection_count=random_selection_count,
+                enable_random_selection=enable_random_selection,
                 save_results=save_results,
-                output_dir=output_dir
+                output_dir=output_dir,
+                knowledge_enhanced_reasoning=knowledge_enhanced_reasoning,
+                background_description=background_description
             )
         )
         
@@ -394,19 +407,23 @@ async def active_learning_evaluation(
 
 def test_train_gp_model():
     # data_source = "/Users/ysl/Documents/Data/SLM.xls"
-    data_source = "/Users/ysl/Documents/Data/train_data.csv"
+    # data_source = "/Users/ysl/Documents/Data/train_data.csv"
+    data_source = "/Users/ysl/Documents/Data/multi_objective_train_data.csv"
     result = asyncio.run(train_gp_model(
         data_source=data_source,
-        target_dimension=1,
+        target_dimension=2,
     ))
     print(result)
 
 
 def test_active_learning_evaluation():
     result = asyncio.run(active_learning_evaluation(
-        model_id="5ef77ace-ce15-47d8-bdbb-e614cda00bac",
-        acquisition_function="EI",
-        candidate_space="/Users/ysl/Documents/Data/candidate_data.csv",
+        model_id="b5be4803-e5c0-4c80-a02e-22ce03f2064a",
+        acquisition_function="qLogEHVI",
+        optimization_direction="max",
+        candidate_space="/Users/ysl/Documents/Data/multi_objective_candidate_space.csv",
+        top_k=20,
+        enable_random_selection=False,
     ))
     # print(result)
 if __name__ == "__main__":

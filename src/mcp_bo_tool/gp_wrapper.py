@@ -241,8 +241,8 @@ class GPWrapper:
             hyperparams['target_dimension'] = self.target_dimension
             hyperparams['outcome_transform'] = self.outcome_transform
             hyperparams['n_parameters'] = sum(len(v) if isinstance(v, (list, tuple)) else 1 for v in hyperparams.values())
-            print(">>>>>> _extract_hyperparameters")
-            print("hyperparams", hyperparams)
+    
+    
             logger.info(f"成功提取GP模型超参数，共{hyperparams['n_parameters']}个参数")
 
             return hyperparams
@@ -587,9 +587,7 @@ class GPWrapper:
             Cross-validation results compatible with CrossValidationStrategy format
         """
         from .cross_validation import CrossValidationStrategy
-        print("*"*100)
-        print(">>> GPWrapper.cross_validate")
-        print("output_dir", output_dir)
+        
         # Create cross-validation strategy
         cv_strategy = CrossValidationStrategy(
             cv_folds=cv_folds,
@@ -736,10 +734,24 @@ class GPWrapper:
         
         # 保存训练数据
         if hasattr(self.model, 'train_inputs') and self.model.train_inputs:
-            save_data['training_data']['train_inputs'] = [inp.detach().cpu() for inp in self.model.train_inputs]
+            # self.model.train_inputs 是一个列表，每个元素是元组 (tensor,)
+            # 需要进一步解包：对于每个元组，取出其中的tensor
+            save_data['training_data']['train_inputs'] = [
+                [tensor.detach().cpu() for tensor in inp] for inp in self.model.train_inputs
+            ]
         
         if hasattr(self.model, 'train_targets') and self.model.train_targets is not None:
-            save_data['training_data']['train_targets'] = self.model.train_targets.detach().cpu()
+
+            # 处理train_targets，可能是列表或单个tensor
+            if isinstance(self.model.train_targets, list):
+                # 如果是列表，需要处理每个元素
+                save_data['training_data']['train_targets'] = [
+                    target.detach().cpu() if hasattr(target, 'detach') else target 
+                    for target in self.model.train_targets
+                ]
+            else:
+                # 如果是单个tensor
+                save_data['training_data']['train_targets'] = self.model.train_targets.detach().cpu()
         
         # 对于多输出模型，保存每个子模型的likelihood状态
         if hasattr(self.model, 'models') and self.model.models:
@@ -795,7 +807,7 @@ class GPWrapper:
             Self for method chaining
         """
         model_path = Path(model_path)
-        
+
         # Load metadata
         metadata_path = model_path.parent / f"{model_path.stem}_metadata.json"
         if metadata_path.exists():
@@ -822,6 +834,7 @@ class GPWrapper:
             "dtype": self.dtype,
             "device": self.device,
         }
+        print("*"*100)
         
         # Load scaler if exists
         scaler_path = model_path.parent / f"{model_path.stem}_scaler.joblib"
@@ -835,6 +848,7 @@ class GPWrapper:
                 try:
                     # 首先尝试最安全的方式
                     saved_data = torch.load(model_path, map_location=self.device, weights_only=True)
+                    
                 except Exception as e:
                     logger.warning(f"Weights-only loading failed: {e}")
                     logger.info("Falling back to standard loading (less secure but compatible)")
@@ -849,7 +863,7 @@ class GPWrapper:
                     expected_keys = ['save_format_version', 'model_architecture']
                     if not any(key in saved_data for key in expected_keys):
                         logger.warning("Loaded data does not contain expected safety markers")
-                
+
                 # 检查保存格式
                 if isinstance(saved_data, dict) and 'save_format_version' in saved_data and 'safe_improved' in saved_data['save_format_version']:
                     # 新的安全格式v2.1：直接从架构信息重建模型
@@ -957,6 +971,7 @@ class GPWrapper:
                     self._safe_loaded_data = saved_data
                     
                 elif isinstance(saved_data, dict) and 'model' in saved_data:
+                    
                     # 旧的不安全格式 - 为了向后兼容
                     logger.warning("Loading model using old unsafe format. Consider retraining with new safe format.")
                     self.model = saved_data['model']
@@ -965,12 +980,14 @@ class GPWrapper:
                         self.model.eval()
                         
                 elif hasattr(saved_data, 'eval'):
+                    
                     # 直接的模型对象
                     logger.warning("Loading direct model object. Consider retraining with new safe format.")
                     self.model = saved_data
                     self.model.eval()
                     
                 else:
+                    
                     # 更老的格式 - state_dict only
                     logger.warning("Loaded old format (state_dict only). Model reconstruction needed.")
                     self._saved_state_dict = saved_data
@@ -1032,12 +1049,28 @@ class GPWrapper:
             "dtype": self.dtype,
             "device": self.device,
         }
-        
+
         # 使用保存的训练数据或创建虚拟数据
         if training_data and 'train_inputs' in training_data and 'train_targets' in training_data:
             # 使用真实的训练数据
-            train_X = training_data['train_inputs'][0].to(**self.tkwargs)
-            train_y = training_data['train_targets'].to(**self.tkwargs)
+            # 处理train_inputs：检查是否为多输出格式
+            train_inputs_raw = training_data['train_inputs'][0]
+            if isinstance(train_inputs_raw, list):
+                # 多输出模型：[[tensor], [tensor]] -> 取第一个tensor
+                train_X = train_inputs_raw[0].to(**self.tkwargs)
+            else:
+                # 单输出模型：[tensor] -> 直接使用tensor
+                train_X = train_inputs_raw.to(**self.tkwargs)
+            
+            # 处理train_targets：检查是否为多输出格式
+            train_targets_raw = training_data['train_targets']
+            if isinstance(train_targets_raw, list):
+                # 多输出模型：[tensor, tensor] -> 堆叠成一个tensor
+                train_y = torch.stack(train_targets_raw).T.to(**self.tkwargs)  # 转置以匹配期望格式
+            else:
+                # 单输出模型：tensor -> 直接使用
+                train_y = train_targets_raw.to(**self.tkwargs)
+            
             logger.info("Using saved training data for model reconstruction")
         else:
             # 回退到虚拟数据（不推荐，但为了兼容性）
@@ -1070,9 +1103,8 @@ class GPWrapper:
             
             self.model = ModelListGP(*models)
             
-            # 创建联合边际似然
-            mlls = [ExactMarginalLogLikelihood(model.likelihood, model) for model in self.model.models]
-            self.mll = SumMarginalLogLikelihood(*mlls) if len(mlls) > 1 else mlls[0]
+            # 创建联合边际似然 - 使用正确的构造方式
+            self.mll = SumMarginalLogLikelihood(self.model.likelihood, self.model)
             
         else:
             # 单输出模型
