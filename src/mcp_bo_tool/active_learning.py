@@ -46,6 +46,7 @@ from .gp_wrapper import GPWrapper
 from .prediction import PredictionEngine
 from .data_utils import DataProcessor
 from .knowledge_enhanced_reasoning import KnowledgeEnhancedReasoning
+from .active_learning_report_generator import ActiveLearningReportGenerator
 # 配置常量
 TKWARGS = {
     "dtype": torch.double,
@@ -79,6 +80,7 @@ class ActiveLearningEngine:
         self.data_preprocessor = DataPreprocessor()
         self.data_processor = DataProcessor()
         self.knowledge_reasoning = KnowledgeEnhancedReasoning(str(models_dir))
+        self.report_generator = ActiveLearningReportGenerator(str(models_dir))
         
         # 支持的获取函数
         self.supported_acquisition_functions = [
@@ -223,13 +225,15 @@ class ActiveLearningEngine:
                 try:
                     enhanced_results = self.knowledge_reasoning.perform_reasoning(
                         model_id=model_id,
+                        current_evaluation_id= evaluation_id,
                         model_info=model_info,
                         sorted_results=sorted_results,
-                        background_description=background_description,
+                        background_description= background_description,
                         candidate_feature_names=candidate_feature_names
                     )
+                    
                     # 更新sorted_results中的候选点排序
-                    sorted_results["ranked_candidates"] = enhanced_results["llm_recommended_candidates"]
+                    sorted_results["llm_ranked_candidates"] = enhanced_results["llm_recommended_candidates"]
                     sorted_results["selection_strategy"] = enhanced_results["selection_strategy"]
                     sorted_results["llm_reasoning"] = enhanced_results["llm_reasoning"]
                     sorted_results["prompt_used"] = enhanced_results["prompt_used"]
@@ -252,6 +256,7 @@ class ActiveLearningEngine:
                     "timestamp": datetime.now().isoformat()
                 },
                 "ranked_candidates": sorted_results["ranked_candidates"],
+                "llm_ranked_candidates": sorted_results["llm_ranked_candidates"] if "llm_ranked_candidates" in sorted_results else None,
                 "selection_strategy": sorted_results["selection_strategy"],
                 "acquisition_function_parameters": {
                     "function_name": acquisition_function,
@@ -272,6 +277,9 @@ class ActiveLearningEngine:
                 # 加载预处理管道用于反向变换
                 preprocessor = self._load_preprocessing_pipeline(model_id)
                 
+                # 保存评估结果JSON数据
+                self._save_evaluation_json(results, model_id, evaluation_id)
+                
                 self._save_evaluation_results(
                     results=results,
                     evaluation_id=evaluation_id,
@@ -286,10 +294,16 @@ class ActiveLearningEngine:
                     preprocessor=preprocessor,
                     model_info=model_info
                 )
+                
+                # 生成HTML报告
+                try:
+                    report_path = self.report_generator.generate_report(model_id, evaluation_id)
+                    results["html_report_path"] = report_path
+                    logger.info(f"HTML报告已生成: {report_path}")
+                except Exception as e:
+                    logger.warning(f"生成HTML报告失败: {e}")
             
-            logger.info(f"主动学习评估完成 - 处理了 {len(candidate_data_processed)} 个候选点，"
-                       f"用时 {results['evaluation_metadata']['evaluation_time_seconds']:.2f} 秒")
-            
+            logger.info(f"主动学习评估完成 - 模型: {model_id}, 评估ID: {evaluation_id}")
             return results
             
         except Exception as e:
@@ -804,9 +818,9 @@ class ActiveLearningEngine:
         save_dir.mkdir(parents=True, exist_ok=True)
         
         # 保存JSON结果
-        json_path = save_dir / f"active_learning_{evaluation_id}.json"
-        with open(json_path, 'w', encoding='utf-8') as f:
-            json.dump(results, f, indent=2, ensure_ascii=False)
+        json_path = save_dir / f"active_learning.json"
+        # with open(json_path, 'w', encoding='utf-8') as f:
+        #     json.dump(results, f, indent=2, ensure_ascii=False)
         
         # 功能1: 保存所有候选空间的完整结果表格（处理后的数据）
         if (candidate_data_processed is not None and predictions is not None and 
@@ -845,11 +859,39 @@ class ActiveLearningEngine:
                 csv_data.append(row)
             
             df = pd.DataFrame(csv_data)
-            csv_path = save_dir / f"ranked_candidates_{evaluation_id}.csv"
+            csv_path = save_dir / f"ranked_candidates.csv"
             df.to_csv(csv_path, index=False)
             
             logger.info(f"评估结果已保存到: {json_path}")
             logger.info(f"排序候选点已保存到: {csv_path}")
+
+    def _save_evaluation_json(self, results: Dict[str, Any], model_id: str, evaluation_id: str) -> None:
+        """保存评估结果的JSON数据"""
+        try:
+            save_dir = self.models_dir / model_id / "active_learning" / evaluation_id
+            save_dir.mkdir(parents=True, exist_ok=True)
+            
+            # 生成带时间戳的文件名
+            timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+            json_filename = f"evaluation.json"
+            json_path = save_dir / json_filename
+            
+            # 如果启用了知识增强推理，添加相关结果到数据中
+            if results.get("llm_ranked_candidates"):
+                llm_candidates = [c for c in results["llm_ranked_candidates"] if "llm_rank" in c]
+                results["llm_reasoning_results"] = {
+                    "selected_count": len(llm_candidates),
+                    "llm_reasoning": results.get("llm_reasoning", ""),
+                    "prompt_used": results.get("prompt_used", "")
+                }
+            
+            with open(json_path, 'w', encoding='utf-8') as f:
+                json.dump(results, f, indent=2, ensure_ascii=False, default=str)
+            
+            logger.info(f"评估结果JSON数据已保存到: {json_path}")
+            
+        except Exception as e:
+            logger.error(f"保存评估结果JSON数据失败: {str(e)}")
 
     def _save_complete_results_table(
         self,
@@ -895,7 +937,7 @@ class ActiveLearningEngine:
             # 按获取函数分数排序
             df_complete = df_complete.sort_values("acquisition_score", ascending=False)
             
-            complete_csv_path = save_dir / f"complete_results_processed_{evaluation_id}.csv"
+            complete_csv_path = save_dir / f"complete_results_processed.csv"
             df_complete.to_csv(complete_csv_path, index=False)
             
             logger.info(f"完整结果表格（处理后数据）已保存到: {complete_csv_path}")
@@ -998,7 +1040,7 @@ class ActiveLearningEngine:
             # 按获取函数分数排序
             df_restored = df_restored.sort_values("acquisition_score", ascending=False)
             
-            restored_csv_path = save_dir / f"complete_results_original_{evaluation_id}.csv"
+            restored_csv_path = save_dir / f"complete_results_original.csv"
             df_restored.to_csv(restored_csv_path, index=False)
             
             logger.info(f"完整结果表格（原始尺度）已保存到: {restored_csv_path}")

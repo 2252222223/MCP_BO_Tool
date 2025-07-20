@@ -1,0 +1,6 @@
+sample_index,x1,x2,x3,llm_rank,llm_reasoning
+100,43.34722327556344,99.71823539029504,55.905928494660216,1,"High x2 value with balanced x1 and x3, similar to known data with positive y1 and y2."
+204,37.45482433795813,79.7732263348214,36.73907286970704,2,"High x2 value with moderate x1 and x3, potentially balancing y1 and y2 based on training patterns."
+119,38.279876443638784,82.18309465853592,65.95107686407702,3,"High x2 and moderate x1, x3 values, aligning with patterns where y1 and y2 are balanced."
+240,34.338670217764424,83.45717902556277,93.54845135274957,4,"High x2 and x3 with moderate x1, indicating potential for high y2 with reasonable y1."
+268,25.9670838950414,96.9723632797977,43.12338697915579,5,"Very high x2 value with moderate x1 and x3, suggesting potential for high y2."

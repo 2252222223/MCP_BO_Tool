@@ -1,0 +1,26 @@
+Feature-Target Correlation Analysis
+Target: y2 (regression)
+==================================================
+
+CONTINUOUS FEATURES:
+------------------------------
+y2:
+  Method: pearson
+  Correlation: 1.0000
+  Strength: 1.0000
+
+x1:
+  Method: pearson
+  Correlation: -0.2429
+  Strength: 0.2429
+
+x3:
+  Method: pearson
+  Correlation: -0.2164
+  Strength: 0.2164
+
+x2:
+  Method: pearson
+  Correlation: 0.0738
+  Strength: 0.0738
+

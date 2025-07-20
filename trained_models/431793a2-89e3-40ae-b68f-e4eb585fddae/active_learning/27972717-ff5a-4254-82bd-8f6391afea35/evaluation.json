@@ -1,0 +1,518 @@
+{
+  "evaluation_id": "27972717-ff5a-4254-82bd-8f6391afea35",
+  "model_id": "431793a2-89e3-40ae-b68f-e4eb585fddae",
+  "acquisition_function": "qLogEHVI",
+  "optimization_direction": "max",
+  "evaluation_metadata": {
+    "total_candidates": 300,
+    "selected_candidates": 20,
+    "feature_dimensions": 3,
+    "target_dimensions": 2,
+    "evaluation_time_seconds": 0.66253,
+    "timestamp": "2025-07-20T17:42:45.691165"
+  },
+  "ranked_candidates": [
+    {
+      "rank": 1,
+      "candidate_index": 292,
+      "acquisition_score": -0.5664604056304068,
+      "features": {
+        "x1": 16.82036557665182,
+        "x2": 87.9330215678474,
+        "x3": 55.704051327503514
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.4383482623320178,
+          "target_1": 1.469990591523175
+        },
+        "original": {
+          "target_0": 9.927145643474166,
+          "target_1": 19.452152968015344
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.5828265633714829,
+        "target_1_std": 0.5106467329590996
+      }
+    },
+    {
+      "rank": 2,
+      "candidate_index": 180,
+      "acquisition_score": -0.6612492261867438,
+      "features": {
+        "x1": 21.050693966534297,
+        "x2": 80.90236402916764,
+        "x3": 14.692192358377076
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.5528317330176888,
+          "target_1": 1.182226392085479
+        },
+        "original": {
+          "target_0": 11.916524040687992,
+          "target_1": 17.445655867072826
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.45929690131874135,
+        "target_1_std": 0.442133628867825
+      }
+    },
+    {
+      "rank": 3,
+      "candidate_index": 38,
+      "acquisition_score": -0.8265709585485146,
+      "features": {
+        "x1": 19.92703364668008,
+        "x2": 87.74700466544819,
+        "x3": 73.87231507265663
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.3189899198846655,
+          "target_1": 1.193169733657535
+        },
+        "original": {
+          "target_0": 7.853056636826572,
+          "target_1": 17.521960644323997
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.6868612552604001,
+        "target_1_std": 0.6547610348989625
+      }
+    },
+    {
+      "rank": 4,
+      "candidate_index": 111,
+      "acquisition_score": -0.8434634557596601,
+      "features": {
+        "x1": 19.497519990028923,
+        "x2": 89.04095172193284,
+        "x3": 74.99777984520708
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.2815229752635129,
+          "target_1": 1.1952590072861913
+        },
+        "original": {
+          "target_0": 7.2019938258154035,
+          "target_1": 17.53652854918209
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.7201345453329766,
+        "target_1_std": 0.6844487887144125
+      }
+    },
+    {
+      "rank": 5,
+      "candidate_index": 279,
+      "acquisition_score": -0.8541329773480983,
+      "features": {
+        "x1": 11.864376574158031,
+        "x2": 93.374942300147,
+        "x3": 68.38664518353433
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.1734799067129387,
+          "target_1": 1.3939846675616747
+        },
+        "original": {
+          "target_0": 5.324530247397643,
+          "target_1": 18.92218549332179
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.7518218717502042,
+        "target_1_std": 0.7069591904147895
+      }
+    },
+    {
+      "rank": 6,
+      "candidate_index": 26,
+      "acquisition_score": -0.9208426357927637,
+      "features": {
+        "x1": 15.482861259771983,
+        "x2": 94.47362587830796,
+        "x3": 73.65352283347926
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.1296847784024118,
+          "target_1": 1.2510295444024573
+        },
+        "original": {
+          "target_0": 4.563502636666112,
+          "target_1": 17.925400484122086
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.8132606517530104,
+        "target_1_std": 0.7622791333710762
+      }
+    },
+    {
+      "rank": 7,
+      "candidate_index": 175,
+      "acquisition_score": -1.0707765255658819,
+      "features": {
+        "x1": 14.727556355209092,
+        "x2": 97.30767979122984,
+        "x3": 75.92925069184736
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.0132939894013557,
+          "target_1": 1.1716123354507064
+        },
+        "original": {
+          "target_0": 2.540980783628388,
+          "target_1": 17.371647099100556
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.8696190358407104,
+        "target_1_std": 0.8170418421581384
+      }
+    },
+    {
+      "rank": 8,
+      "candidate_index": 165,
+      "acquisition_score": -1.0914356014610176,
+      "features": {
+        "x1": 21.1231831472931,
+        "x2": 86.29968313588721,
+        "x3": 88.60934353132082
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.1956484752542291,
+          "target_1": 0.9907187578742265
+        },
+        "original": {
+          "target_0": 5.709753293913103,
+          "target_1": 16.110328145264145
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.7499737545268993,
+        "target_1_std": 0.7555098118700887
+      }
+    },
+    {
+      "rank": 9,
+      "candidate_index": 166,
+      "acquisition_score": -1.0963026390178006,
+      "features": {
+        "x1": 19.66535849529587,
+        "x2": 73.74260857706773,
+        "x3": 28.651954892712293
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.4554497718680703,
+          "target_1": 1.090453745956103
+        },
+        "original": {
+          "target_0": 10.22431844428992,
+          "target_1": 16.805751567774173
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.3357466760638368,
+        "target_1_std": 0.2850744554281424
+      }
+    },
+    {
+      "rank": 10,
+      "candidate_index": 227,
+      "acquisition_score": -1.0983721548732257,
+      "features": {
+        "x1": 12.548629679915068,
+        "x2": 77.27714196650791,
+        "x3": 23.693332490664865
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.3963259252408073,
+          "target_1": 1.6153246786742035
+        },
+        "original": {
+          "target_0": 9.196923812243863,
+          "target_1": 20.46552580976039
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.24571985931393298,
+        "target_1_std": 0.21978041749233973
+      }
+    },
+    {
+      "rank": 11,
+      "candidate_index": 268,
+      "acquisition_score": -1.107684448532675,
+      "features": {
+        "x1": 25.9670838950414,
+        "x2": 96.9723632797977,
+        "x3": 43.12338697915579
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.116291129661545,
+          "target_1": 0.9788940230840281
+        },
+        "original": {
+          "target_0": 4.330761304617329,
+          "target_1": 16.027877666287573
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.835551777601518,
+        "target_1_std": 0.7095312334872439
+      }
+    },
+    {
+      "rank": 12,
+      "candidate_index": 121,
+      "acquisition_score": -1.1390410217941844,
+      "features": {
+        "x1": 26.406198469371876,
+        "x2": 93.90684794502916,
+        "x3": 63.63742815333744
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.155068091372426,
+          "target_1": 0.946739949546141
+        },
+        "original": {
+          "target_0": 5.004588272608348,
+          "target_1": 15.803676547929793
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.7904307790889455,
+        "target_1_std": 0.6917902318730059
+      }
+    },
+    {
+      "rank": 13,
+      "candidate_index": 22,
+      "acquisition_score": -1.163556292245322,
+      "features": {
+        "x1": 1.5110684214475034,
+        "x2": 96.5015369454472,
+        "x3": 25.089304569110247
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.0076231052846343,
+          "target_1": 1.4409075700599148
+        },
+        "original": {
+          "target_0": 2.4424378735703627,
+          "target_1": 19.24936541359854
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.734036501450713,
+        "target_1_std": 0.6009410588507663
+      }
+    },
+    {
+      "rank": 14,
+      "candidate_index": 128,
+      "acquisition_score": -1.1850135106202213,
+      "features": {
+        "x1": 3.3676403874464023,
+        "x2": 87.91857726012476,
+        "x3": 24.339668321853047
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.2333047193134912,
+          "target_1": 1.7146032043967343
+        },
+        "original": {
+          "target_0": 6.364105559816963,
+          "target_1": 21.157766451359848
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.4240662540936083,
+        "target_1_std": 0.33505804085873997
+      }
+    },
+    {
+      "rank": 15,
+      "candidate_index": 141,
+      "acquisition_score": -1.2447441972097266,
+      "features": {
+        "x1": 3.893801668766561,
+        "x2": 83.71196278306522,
+        "x3": 61.95262000363033
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.1489403437853447,
+          "target_1": 1.6466540130514025
+        },
+        "original": {
+          "target_0": 4.898106449509285,
+          "target_1": 20.68397625886123
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.5070937263204368,
+        "target_1_std": 0.543956858233235
+      }
+    },
+    {
+      "rank": 16,
+      "candidate_index": 236,
+      "acquisition_score": -1.38808781309816,
+      "features": {
+        "x1": 28.161604210563173,
+        "x2": 96.3360320446038,
+        "x3": 1.0284495935692028
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.0288986161825782,
+          "target_1": 0.7014637236847949
+        },
+        "original": {
+          "target_0": 2.8121422642265976,
+          "target_1": 14.093435881847675
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.886598691303802,
+        "target_1_std": 0.8236469423755072
+      }
+    },
+    {
+      "rank": 17,
+      "candidate_index": 37,
+      "acquisition_score": -1.5799162631294275,
+      "features": {
+        "x1": 24.20220799808772,
+        "x2": 71.40527233781268,
+        "x3": 9.13914863317764
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.3683661013057653,
+          "target_1": 0.5687204681513437
+        },
+        "original": {
+          "target_0": 8.711066164907212,
+          "target_1": 13.167855292191284
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.48982170287904053,
+        "target_1_std": 0.5007622861982661
+      }
+    },
+    {
+      "rank": 18,
+      "candidate_index": 107,
+      "acquisition_score": -1.6949013965101583,
+      "features": {
+        "x1": 6.646332577627212,
+        "x2": 76.65150495325847,
+        "x3": 58.37135877313639
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.100258566859616,
+          "target_1": 1.668483002477952
+        },
+        "original": {
+          "target_0": 4.052163583050149,
+          "target_1": 20.83618353164382
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.408073880134187,
+        "target_1_std": 0.45428167742146364
+      }
+    },
+    {
+      "rank": 19,
+      "candidate_index": 130,
+      "acquisition_score": -1.7876486466834351,
+      "features": {
+        "x1": 32.30273457540939,
+        "x2": 89.79191869576658,
+        "x3": 88.81181889340358
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 0.9534117785911421,
+          "target_1": 0.5753879228291927
+        },
+        "original": {
+          "target_0": 1.5004080629574261,
+          "target_1": 13.214345538399504
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.8030226382235363,
+        "target_1_std": 0.7781113525159683
+      }
+    },
+    {
+      "rank": 20,
+      "candidate_index": 181,
+      "acquisition_score": -1.8876970570991025,
+      "features": {
+        "x1": 34.26451465225215,
+        "x2": 86.46589218581401,
+        "x3": 15.492531114344263
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.247808814697503,
+          "target_1": 0.3284889482934357
+        },
+        "original": {
+          "target_0": 6.616143114716962,
+          "target_1": 11.492789911953565
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.638051798176474,
+        "target_1_std": 0.5723553479921941
+      }
+    }
+  ],
+  "llm_ranked_candidates": null,
+  "selection_strategy": {
+    "method": "top_k",
+    "total_candidates": 300,
+    "selected_count": 20
+  },
+  "acquisition_function_parameters": {
+    "function_name": "qLogEHVI",
+    "beta": null,
+    "reference_point": null,
+    "optimization_direction": "max"
+  },
+  "model_information": {
+    "model_type": "GP",
+    "target_dimension": 2,
+    "feature_names": [
+      "x1",
+      "x2",
+      "x3"
+    ],
+    "training_samples": 10
+  }
+}

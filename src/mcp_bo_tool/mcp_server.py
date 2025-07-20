@@ -33,22 +33,11 @@ import os
 
 # FastMCP import
 from mcp.server import FastMCP
-
-# Internal modules
-# --- Local tool imports ---
-# training for random forest (stubbed for now)
 from .training import TrainingEngine
-# prediction & feature importance engines (may be implemented later)
 from .prediction import PredictionEngine
-from .feature_importance import  FeatureImportanceAnalyzer
 from .model_manager import ModelManager
-# new GP training engine - now integrated into TrainingEngine
-# from .gp_training import GPTrainingEngine
-from .data_validator import DataValidator
 from .active_learning import ActiveLearningEngine
-from starlette.requests import Request
-from starlette.responses import PlainTextResponse
-# Initialize logger
+
 logging.basicConfig(level=logging.INFO)
 logger = logging.getLogger(__name__)
 
@@ -418,12 +407,16 @@ def test_train_gp_model():
 
 def test_active_learning_evaluation():
     result = asyncio.run(active_learning_evaluation(
-        model_id="b5be4803-e5c0-4c80-a02e-22ce03f2064a",
+        model_id="431793a2-89e3-40ae-b68f-e4eb585fddae",
         acquisition_function="qLogEHVI",
         optimization_direction="max",
         candidate_space="/Users/ysl/Documents/Data/multi_objective_candidate_space.csv",
         top_k=20,
         enable_random_selection=False,
+        # knowledge_enhanced_reasoning=True,
+        # background_description="""
+        # 这是一个数字游戏，通过给定的x1，x2，x,3,需要能够找到最大值y1与y2，这两个值都是越大越好，但可能会存在拮抗关系，需要找到一个平衡点。
+        # """
     ))
     # print(result)
 if __name__ == "__main__":

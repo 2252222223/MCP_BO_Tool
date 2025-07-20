@@ -1,0 +1,553 @@
+{
+  "evaluation_id": "34a4399d-9bb5-43ae-b5ca-27c7c2a7c7f4",
+  "model_id": "431793a2-89e3-40ae-b68f-e4eb585fddae",
+  "acquisition_function": "qLogEHVI",
+  "optimization_direction": "max",
+  "evaluation_metadata": {
+    "total_candidates": 300,
+    "selected_candidates": 20,
+    "feature_dimensions": 3,
+    "target_dimensions": 2,
+    "evaluation_time_seconds": 9.21322,
+    "timestamp": "2025-07-20T04:32:01.113592"
+  },
+  "ranked_candidates": [
+    {
+      "rank": 1,
+      "candidate_index": 292,
+      "acquisition_score": -0.5805948895335629,
+      "features": {
+        "x1": 16.82036557665182,
+        "x2": 87.9330215678474,
+        "x3": 55.704051327503514
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.4383482623320178,
+          "target_1": 1.469990591523175
+        },
+        "original": {
+          "target_0": 9.927145643474166,
+          "target_1": 19.452152968015344
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.5828265633714829,
+        "target_1_std": 0.5106467329590996
+      },
+      "llm_rank": 1,
+      "llm_reasoning": "未在LLM推荐中明确提及"
+    },
+    {
+      "rank": 2,
+      "candidate_index": 279,
+      "acquisition_score": -0.8787413291455826,
+      "features": {
+        "x1": 11.864376574158031,
+        "x2": 93.374942300147,
+        "x3": 68.38664518353433
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.1734799067129387,
+          "target_1": 1.3939846675616747
+        },
+        "original": {
+          "target_0": 5.324530247397643,
+          "target_1": 18.92218549332179
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.7518218717502042,
+        "target_1_std": 0.7069591904147895
+      },
+      "llm_rank": 2,
+      "llm_reasoning": "未在LLM推荐中明确提及"
+    },
+    {
+      "rank": 3,
+      "candidate_index": 268,
+      "acquisition_score": -1.1377610142853816,
+      "features": {
+        "x1": 25.9670838950414,
+        "x2": 96.9723632797977,
+        "x3": 43.12338697915579
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.116291129661545,
+          "target_1": 0.9788940230840281
+        },
+        "original": {
+          "target_0": 4.330761304617329,
+          "target_1": 16.027877666287573
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.835551777601518,
+        "target_1_std": 0.7095312334872439
+      },
+      "llm_rank": 3,
+      "llm_reasoning": "未在LLM推荐中明确提及"
+    },
+    {
+      "rank": 4,
+      "candidate_index": 22,
+      "acquisition_score": -1.1916697565778769,
+      "features": {
+        "x1": 1.5110684214475034,
+        "x2": 96.5015369454472,
+        "x3": 25.089304569110247
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.0076231052846343,
+          "target_1": 1.4409075700599148
+        },
+        "original": {
+          "target_0": 2.4424378735703627,
+          "target_1": 19.24936541359854
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.734036501450713,
+        "target_1_std": 0.6009410588507663
+      },
+      "llm_rank": 4,
+      "llm_reasoning": "未在LLM推荐中明确提及"
+    },
+    {
+      "rank": 5,
+      "candidate_index": 130,
+      "acquisition_score": -1.831604030383465,
+      "features": {
+        "x1": 32.30273457540939,
+        "x2": 89.79191869576658,
+        "x3": 88.81181889340358
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 0.9534117785911421,
+          "target_1": 0.5753879228291927
+        },
+        "original": {
+          "target_0": 1.5004080629574261,
+          "target_1": 13.214345538399504
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.8030226382235363,
+        "target_1_std": 0.7781113525159683
+      },
+      "llm_rank": 5,
+      "llm_reasoning": "未在LLM推荐中明确提及"
+    },
+    {
+      "rank": 6,
+      "candidate_index": 151,
+      "acquisition_score": -2.122742224017352,
+      "features": {
+        "x1": 37.31226184223836,
+        "x2": 94.16919866580304,
+        "x3": 16.7357032236781
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 0.9586256044024959,
+          "target_1": 0.2540729449013657
+        },
+        "original": {
+          "target_0": 1.5910086743279663,
+          "target_1": 10.973908496677844
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.8430239215420524,
+        "target_1_std": 0.746014458184101
+      },
+      "llm_rank": 6,
+      "llm_reasoning": "未在LLM推荐中明确提及"
+    },
+    {
+      "rank": 7,
+      "candidate_index": 240,
+      "acquisition_score": -2.3320896445762,
+      "features": {
+        "x1": 34.338670217764424,
+        "x2": 83.45717902556277,
+        "x3": 93.54845135274957
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 0.899697818795249,
+          "target_1": 0.3705169496650421
+        },
+        "original": {
+          "target_0": 0.5670209931318411,
+          "target_1": 11.785839092759652
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.7304831830518923,
+        "target_1_std": 0.7479664056918666
+      },
+      "llm_rank": 7,
+      "llm_reasoning": "未在LLM推荐中明确提及"
+    },
+    {
+      "rank": 8,
+      "candidate_index": 86,
+      "acquisition_score": -2.4903250217742117,
+      "features": {
+        "x1": 39.1859373188026,
+        "x2": 89.56747776187787,
+        "x3": 20.431638339897027
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.0188494808523498,
+          "target_1": 0.10517044831514755
+        },
+        "original": {
+          "target_0": 2.637518516213891,
+          "target_1": 9.935654160985063
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.7392830156419888,
+        "target_1_std": 0.6359006046867539
+      },
+      "llm_rank": 8,
+      "llm_reasoning": "未在LLM推荐中明确提及"
+    },
+    {
+      "rank": 9,
+      "candidate_index": 32,
+      "acquisition_score": -2.9149944459777424,
+      "features": {
+        "x1": 97.70069544389436,
+        "x2": 10.18931008729368,
+        "x3": 0.8319942227192012
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 0.39204941810034627,
+          "target_1": 0.4432612592942591
+        },
+        "original": {
+          "target_0": -8.254381395125664,
+          "target_1": 12.293064267629575
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.8664643398614663,
+        "target_1_std": 0.9049631206245033
+      },
+      "llm_rank": 9,
+      "llm_reasoning": "未在LLM推荐中明确提及"
+    },
+    {
+      "rank": 10,
+      "candidate_index": 96,
+      "acquisition_score": -3.0332853182235278,
+      "features": {
+        "x1": 90.17740285462288,
+        "x2": 20.347274249759582,
+        "x3": 6.697361202527152
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 0.2632569517053083,
+          "target_1": 0.390276803314828
+        },
+        "original": {
+          "target_0": -10.492407101680737,
+          "target_1": 11.923618876140692
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.9270369778931147,
+        "target_1_std": 0.9234388182487895
+      },
+      "llm_rank": 10,
+      "llm_reasoning": "未在LLM推荐中明确提及"
+    },
+    {
+      "rank": 11,
+      "candidate_index": 119,
+      "acquisition_score": -3.063801957438628,
+      "features": {
+        "x1": 38.279876443638784,
+        "x2": 82.18309465853592,
+        "x3": 65.95107686407702
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 0.959868474949915,
+          "target_1": 0.17332647552232688
+        },
+        "original": {
+          "target_0": 1.6126060263540722,
+          "target_1": 10.410886560533685
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.5596776018158361,
+        "target_1_std": 0.5181516877448576
+      },
+      "llm_rank": 11,
+      "llm_reasoning": "未在LLM推荐中明确提及"
+    },
+    {
+      "rank": 12,
+      "candidate_index": 156,
+      "acquisition_score": -3.1073027526692716,
+      "features": {
+        "x1": 83.73670797701507,
+        "x2": 16.972842857692317,
+        "x3": 1.914486799683668
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 0.2546714044242585,
+          "target_1": 0.33975207562317933
+        },
+        "original": {
+          "target_0": -10.641598091322145,
+          "target_1": 11.571324463432996
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.9240637868454417,
+        "target_1_std": 0.9334978031979448
+      },
+      "llm_rank": 12,
+      "llm_reasoning": "未在LLM推荐中明确提及"
+    },
+    {
+      "rank": 13,
+      "candidate_index": 191,
+      "acquisition_score": -3.22214516414982,
+      "features": {
+        "x1": 98.94511309650564,
+        "x2": 88.95193110437631,
+        "x3": 37.14672626243768
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 0.14862277710426566,
+          "target_1": 0.08277057907844657
+        },
+        "original": {
+          "target_0": -12.484404279682916,
+          "target_1": 9.779466307274431
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 1.0281154446870806,
+        "target_1_std": 0.999531975671044
+      },
+      "llm_rank": 13,
+      "llm_reasoning": "未在LLM推荐中明确提及"
+    },
+    {
+      "rank": 14,
+      "candidate_index": 146,
+      "acquisition_score": -3.397147287266382,
+      "features": {
+        "x1": 92.81820981139516,
+        "x2": 92.91395200154628,
+        "x3": 34.19052781054903
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 0.1740566012838571,
+          "target_1": 0.02790211283498938
+        },
+        "original": {
+          "target_0": -12.042440910836982,
+          "target_1": 9.396884253406066
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.9889131798394872,
+        "target_1_std": 0.9406482918767176
+      },
+      "llm_rank": 14,
+      "llm_reasoning": "未在LLM推荐中明确提及"
+    },
+    {
+      "rank": 15,
+      "candidate_index": 203,
+      "acquisition_score": -3.425258318847791,
+      "features": {
+        "x1": 96.99265253451908,
+        "x2": 57.126046993709735,
+        "x3": 14.30011226657264
+      },
+      "predictions": {
+        "processed": {
+          "target_0": -0.0415885894494151,
+          "target_1": 0.1819229848468478
+        },
+        "original": {
+          "target_0": -15.789705745999958,
+          "target_1": 10.470827550662344
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 1.037809453329056,
+        "target_1_std": 1.0144594388634627
+      },
+      "llm_rank": 15,
+      "llm_reasoning": "未在LLM推荐中明确提及"
+    },
+    {
+      "rank": 16,
+      "candidate_index": 74,
+      "acquisition_score": -3.533707909981276,
+      "features": {
+        "x1": 8.355433751068976,
+        "x2": 1.912896643728701,
+        "x3": 16.57481769652207
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 0.09321906450760685,
+          "target_1": -0.14323783932797537
+        },
+        "original": {
+          "target_0": -13.44715417104371,
+          "target_1": 8.203574527799363
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 1.041011713782774,
+        "target_1_std": 1.0270060559126468
+      },
+      "llm_rank": 16,
+      "llm_reasoning": "未在LLM推荐中明确提及"
+    },
+    {
+      "rank": 17,
+      "candidate_index": 224,
+      "acquisition_score": -3.610814728582771,
+      "features": {
+        "x1": 72.4598286847629,
+        "x2": 11.159299995724748,
+        "x3": 60.83195000077717
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 0.2233760039076177,
+          "target_1": 0.1572257532933707
+        },
+        "original": {
+          "target_0": -11.18541802748479,
+          "target_1": 10.298620849445896
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.8819068076539817,
+        "target_1_std": 0.801437005900794
+      },
+      "llm_rank": 17,
+      "llm_reasoning": "未在LLM推荐中明确提及"
+    },
+    {
+      "rank": 18,
+      "candidate_index": 210,
+      "acquisition_score": -3.667445881614611,
+      "features": {
+        "x1": 75.02657639388423,
+        "x2": 15.20485674244918,
+        "x3": 45.832359458757544
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 0.1638291508954348,
+          "target_1": 0.1951468375412081
+        },
+        "original": {
+          "target_0": -12.220163238256342,
+          "target_1": 10.563033676880869
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.8847196489975214,
+        "target_1_std": 0.8133107590327976
+      },
+      "llm_rank": 18,
+      "llm_reasoning": "未在LLM推荐中明确提及"
+    },
+    {
+      "rank": 19,
+      "candidate_index": 112,
+      "acquisition_score": -3.7940834277095745,
+      "features": {
+        "x1": 90.82284887003227,
+        "x2": 75.87153211639207,
+        "x3": 59.71553059903019
+      },
+      "predictions": {
+        "processed": {
+          "target_0": -0.10270604914643423,
+          "target_1": 0.3164802408218553
+        },
+        "original": {
+          "target_0": -16.851743377158655,
+          "target_1": 11.409056644316811
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.955752213525138,
+        "target_1_std": 0.8978618813458902
+      },
+      "llm_rank": 19,
+      "llm_reasoning": "未在LLM推荐中明确提及"
+    },
+    {
+      "rank": 20,
+      "candidate_index": 126,
+      "acquisition_score": -3.9043310292385263,
+      "features": {
+        "x1": 8.838494698451871,
+        "x2": 69.89488284873856,
+        "x3": 36.83472137943513
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 0.9218726254646065,
+          "target_1": 1.5279674900211293
+        },
+        "original": {
+          "target_0": 0.9523524395511558,
+          "target_1": 19.856409227081272
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.25925686700187905,
+        "target_1_std": 0.21295237280695822
+      },
+      "llm_rank": 20,
+      "llm_reasoning": "未在LLM推荐中明确提及"
+    }
+  ],
+  "selection_strategy": "knowledge_enhanced_reasoning",
+  "acquisition_function_parameters": {
+    "function_name": "qLogEHVI",
+    "beta": null,
+    "reference_point": null,
+    "optimization_direction": "max"
+  },
+  "model_information": {
+    "model_type": "GP",
+    "target_dimension": 2,
+    "feature_names": [
+      "x1",
+      "x2",
+      "x3"
+    ],
+    "training_samples": 10
+  }
+}
