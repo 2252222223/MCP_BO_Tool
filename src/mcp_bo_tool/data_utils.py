@@ -14,6 +14,7 @@ import numpy as np
 from pathlib import Path
 import csv
 from scipy import stats
+from urllib.parse import urlparse
 
 logger = logging.getLogger(__name__)
 
@@ -119,16 +120,16 @@ class DataProcessor:
     def detect_file_format(self, file_path: str) -> str:
         """
         Detect file format based on extension.
-        
+
         Args:
             file_path: Path to the file
-            
+
         Returns:
             File format
         """
         file_path = Path(file_path)
         extension = file_path.suffix.lower()
-        
+
         if extension in ['.xlsx', '.xls']:
             return 'excel'
         elif extension in ['.tsv']:
@@ -138,25 +139,55 @@ class DataProcessor:
         else:
             logger.warning(f"Unknown file format: {extension}, treating as CSV")
             return 'csv'
+
+    def _detect_url_format(self, url: str) -> str:
+        """
+        Detect file format from URL path.
+
+        Args:
+            url: URL to analyze
+
+        Returns:
+            File format
+        """
+        parsed = urlparse(url)
+        path = parsed.path.lower()
+
+        if path.endswith(('.xlsx', '.xls')):
+            return 'excel'
+        elif path.endswith('.tsv'):
+            return 'tsv'
+        elif path.endswith(('.csv', '.txt')):
+            return 'csv'
+        else:
+            logger.info(f"Unknown URL format from path: {path}, defaulting to CSV")
+            return 'csv'
     
     def load_data(self, file_path: str, **kwargs) -> pd.DataFrame:
         """
-        Load data from file with automatic format detection.
+        Load data from file or URL with automatic format detection.
         
         Args:
-            file_path: Path to the data file
+            file_path: Path to the data file or URL
             **kwargs: Additional arguments for pandas read functions
             
         Returns:
             Loaded dataframe
         """
-        file_path = Path(file_path)
-        
-        if not file_path.exists():
-            raise FileNotFoundError(f"File not found: {file_path}")
-            
-        file_format = self.detect_file_format(file_path)
-        logger.info(f"Loading file: {file_path} (format: {file_format})")
+        # 1. URL detection
+        is_url = file_path.startswith(('http://', 'https://'))
+
+        if is_url:
+            # 2. URL format detection
+            file_format = self._detect_url_format(file_path)
+            logger.info(f"Loading URL: {file_path} (format: {file_format})")
+        else:
+            # 3. Local file processing (keep original logic)
+            file_path_obj = Path(file_path)
+            if not file_path_obj.exists():
+                raise FileNotFoundError(f"File not found: {file_path}")
+            file_format = self.detect_file_format(file_path_obj)
+            logger.info(f"Loading file: {file_path} (format: {file_format})")
         
         try:
             if file_format == 'excel':
@@ -176,22 +207,29 @@ class DataProcessor:
                     else:
                         raise excel_error
             else:
-                # For CSV/TSV files, detect encoding and delimiter
-                encoding = self.detect_encoding(str(file_path))
-                
-                # if file_format == 'tsv':
-                #     delimiter = '\t'
-                # else:
-                #     delimiter = self.detect_delimiter(str(file_path), encoding)
-                
-                # # Update kwargs with detected parameters
-                # read_kwargs = {
-                #     'encoding': encoding,
-                #     'sep': delimiter,
-                #     **kwargs
-                # }
-                
-                df = pd.read_csv(file_path)
+                # 4. Encoding processing differentiation
+                if is_url:
+                    # Let pandas handle encoding automatically for URLs
+                    delimiter = ',' if file_format == 'csv' else '\t'
+
+                    # Use pandas to directly load from URL
+                    read_kwargs = {
+                        'sep': delimiter,
+                        **kwargs
+                    }
+                    df = pd.read_csv(file_path, **read_kwargs)
+                else:
+                    # For local files, detect encoding and delimiter
+                    encoding = self.detect_encoding(str(file_path))
+                    delimiter = self.detect_delimiter(str(file_path), encoding)
+
+                    # Update kwargs with detected parameters
+                    read_kwargs = {
+                        'encoding': encoding,
+                        'sep': delimiter,
+                        **kwargs
+                    }
+                    df = pd.read_csv(file_path, **read_kwargs)
  
             # Post-loading data cleaning and validation
             original_shape = df.shape

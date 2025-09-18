@@ -22,7 +22,7 @@ from pathlib import Path
 import json
 from datetime import datetime
 import uuid
-
+from .config import BASE_URL,get_static_url,get_download_url
 # BoTorch imports
 from botorch.acquisition import ExpectedImprovement, ProbabilityOfImprovement, UpperConfidenceBound
 from botorch.acquisition.multi_objective.monte_carlo import (
@@ -298,7 +298,8 @@ class ActiveLearningEngine:
                 # 生成HTML报告
                 try:
                     report_path = self.report_generator.generate_report(model_id, evaluation_id)
-                    results["html_report_path"] = report_path
+                    html_relative_path = get_static_url(report_path)
+                    results["active_learning_report_summary_html_path"] = f"{html_relative_path}"
                     logger.info(f"HTML报告已生成: {report_path}")
                 except Exception as e:
                     logger.warning(f"生成HTML报告失败: {e}")

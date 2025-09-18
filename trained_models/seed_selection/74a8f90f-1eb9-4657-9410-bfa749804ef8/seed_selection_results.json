@@ -1,0 +1,101 @@
+{
+  "session_id": "74a8f90f-1eb9-4657-9410-bfa749804ef8",
+  "timestamp": "20250729_135405",
+  "optimal_k": 8,
+  "total_candidates": 10000,
+  "selected_seeds_count": 8,
+  "seeds": [
+    {
+      "A": 8.1,
+      "B": 18.0,
+      "C": 1.0,
+      "D": 12.6,
+      "E": 1.5,
+      "cluster_id": 0.0,
+      "distance_to_centroid": 2.04648761118344
+    },
+    {
+      "A": 6.8,
+      "B": 31.7,
+      "C": 1.5,
+      "D": 17.0,
+      "E": 3.2,
+      "cluster_id": 1.0,
+      "distance_to_centroid": 1.4722438215765283
+    },
+    {
+      "A": 5.3,
+      "B": 23.0,
+      "C": 1.4,
+      "D": 18.9,
+      "E": 3.48,
+      "cluster_id": 2.0,
+      "distance_to_centroid": 1.235415947361161
+    },
+    {
+      "A": 2.7,
+      "B": 2.0,
+      "C": 1.66,
+      "D": 14.2,
+      "E": 4.04,
+      "cluster_id": 3.0,
+      "distance_to_centroid": 1.5139279059324535
+    },
+    {
+      "A": 5.2,
+      "B": 10.2,
+      "C": 1.18,
+      "D": 18.9,
+      "E": 4.88,
+      "cluster_id": 4.0,
+      "distance_to_centroid": 1.6092062196551686
+    },
+    {
+      "A": 1.5,
+      "B": 18.7,
+      "C": 2.32,
+      "D": 14.5,
+      "E": 1.74,
+      "cluster_id": 5.0,
+      "distance_to_centroid": 1.4971062231542245
+    },
+    {
+      "A": 7.7,
+      "B": 31.2,
+      "C": 2.02,
+      "D": 13.4,
+      "E": 4.74,
+      "cluster_id": 6.0,
+      "distance_to_centroid": 1.7631994994238245
+    },
+    {
+      "A": 9.7,
+      "B": 7.1,
+      "C": 2.9,
+      "D": 16.9,
+      "E": 3.52,
+      "cluster_id": 7.0,
+      "distance_to_centroid": 1.8911223917879318
+    }
+  ],
+  "clustering_info": {
+    "k_range": [
+      2,
+      20
+    ],
+    "optimization_method": "elbow",
+    "scaling_method": "standard",
+    "selection_method": "random"
+  },
+  "cluster_distribution": {
+    "0": 1319,
+    "1": 1190,
+    "2": 1204,
+    "3": 1194,
+    "4": 1292,
+    "5": 1232,
+    "6": 1322,
+    "7": 1247
+  },
+  "seeds_csv_path": "trained_models/seed_selection/74a8f90f-1eb9-4657-9410-bfa749804ef8/selected_seeds.csv"
+}

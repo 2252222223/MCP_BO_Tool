@@ -3,8 +3,12 @@ name = "mcp-bo-tool"
 version = "0.1.0"
 description = "Add your description here"
 readme = "README.md"
-requires-python = ">=3.9"
+requires-python = ">=3.10"
 dependencies = [
     "numpy>=2.0.2",
     "pandas>=2.3.1",
+    "fastapi>=0.104.0",
+    "uvicorn>=0.24.0",
+    "httpx>=0.28.1",
+    "aiohttp>=3.12.15",
 ]

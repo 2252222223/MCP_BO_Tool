@@ -1,0 +1,255 @@
+{
+  "evaluation_id": "f44641d0-2711-4873-82b4-9f2e80b92c07",
+  "model_id": "0e5052af-d0a6-4b62-b60b-fb600febde42",
+  "acquisition_function": "qEHVI",
+  "optimization_direction": "max",
+  "evaluation_metadata": {
+    "total_candidates": 1999,
+    "selected_candidates": 5,
+    "feature_dimensions": 8,
+    "target_dimensions": 2,
+    "evaluation_time_seconds": 10.428248,
+    "timestamp": "2025-09-10T14:57:19.749420"
+  },
+  "ranked_candidates": [
+    {
+      "rank": 1,
+      "candidate_index": 1551,
+      "acquisition_score": 0.06840792666901643,
+      "features": {
+        "Li": 1.1,
+        "Mn(II)": 0.535,
+        "Mn(III)": 0.01,
+        "Mn(IV)": 0.0,
+        "Ti": 0.4000000000000001,
+        "Nb": 0.0,
+        "O": 1.8,
+        "F": 0.2
+      },
+      "predictions": {
+        "processed": {
+          "target_0": -0.005785240649267481,
+          "target_1": -0.37792991590947045
+        },
+        "original": {
+          "target_0": 239.003148587838,
+          "target_1": 60.946855782993985
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.9933551604162769,
+        "target_1_std": 1.0110358134459996
+      }
+    },
+    {
+      "rank": 2,
+      "candidate_index": 1933,
+      "acquisition_score": 0.06638925871733191,
+      "features": {
+        "Li": 1.15,
+        "Mn(II)": 0.951,
+        "Mn(III)": 0.016,
+        "Mn(IV)": 0.0,
+        "Ti": 0.2,
+        "Nb": 0.0,
+        "O": 1.9,
+        "F": 0.1
+      },
+      "predictions": {
+        "processed": {
+          "target_0": -0.10277332966087588,
+          "target_1": -0.3376133646799139
+        },
+        "original": {
+          "target_0": 234.796782221049,
+          "target_1": 62.18623675881338
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 1.0136987282195433,
+        "target_1_std": 1.013781108226921
+      }
+    },
+    {
+      "rank": 3,
+      "candidate_index": 616,
+      "acquisition_score": 0.06482817180210504,
+      "features": {
+        "Li": 1.05,
+        "Mn(II)": 0.575,
+        "Mn(III)": 0.05,
+        "Mn(IV)": 0.0,
+        "Ti": 0.3500000000000001,
+        "Nb": 0.0,
+        "O": 1.75,
+        "F": 0.25
+      },
+      "predictions": {
+        "processed": {
+          "target_0": -0.07881879891375254,
+          "target_1": -0.36193078092233716
+        },
+        "original": {
+          "target_0": 235.83568847741262,
+          "target_1": 61.438689110197885
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 1.0005410186906816,
+        "target_1_std": 1.0133834799716688
+      }
+    },
+    {
+      "rank": 4,
+      "candidate_index": 356,
+      "acquisition_score": 0.05576097739546344,
+      "features": {
+        "Li": 1.05,
+        "Mn(II)": 0.669,
+        "Mn(III)": 0.104,
+        "Mn(IV)": 0.0,
+        "Ti": 0.25,
+        "Nb": 0.0,
+        "O": 1.7,
+        "F": 0.3
+      },
+      "predictions": {
+        "processed": {
+          "target_0": -0.2473673135489793,
+          "target_1": -0.3257022178515696
+        },
+        "original": {
+          "target_0": 228.5257516556962,
+          "target_1": 62.552400240783506
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 1.012114971897116,
+        "target_1_std": 1.0135122946293358
+      }
+    },
+    {
+      "rank": 5,
+      "candidate_index": 1506,
+      "acquisition_score": 0.048672742122003,
+      "features": {
+        "Li": 1.1,
+        "Mn(II)": 0.615,
+        "Mn(III)": 0.09,
+        "Mn(IV)": 0.0,
+        "Ti": 0.3500000000000001,
+        "Nb": 0.0,
+        "O": 2.0,
+        "F": 0.0
+      },
+      "predictions": {
+        "processed": {
+          "target_0": -0.3313961830940159,
+          "target_1": -0.3390160165507309
+        },
+        "original": {
+          "target_0": 224.88142569468835,
+          "target_1": 62.14311749411016
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 1.0090367322138738,
+        "target_1_std": 1.0131133806967854
+      }
+    }
+  ],
+  "llm_ranked_candidates": [
+    {
+      "sample_index": "1506",
+      "Li": 1.1,
+      "Mn(II)": 0.615,
+      "Mn(III)": 0.09,
+      "Mn(IV)": 0.0,
+      "Ti": 0.3500000000000001,
+      "Nb": 0.0,
+      "O": 2.0,
+      "F": 0.0,
+      "llm_rank": 1,
+      "llm_reasoning": "High Li content (1.1000) and Mn(II) content (0.6150) align with training data patterns for high discharge capacity and retention. Ti presence (0.3500) is also favorable for stability."
+    },
+    {
+      "sample_index": "356",
+      "Li": 1.05,
+      "Mn(II)": 0.669,
+      "Mn(III)": 0.104,
+      "Mn(IV)": 0.0,
+      "Ti": 0.25,
+      "Nb": 0.0,
+      "O": 1.7,
+      "F": 0.3,
+      "llm_rank": 2,
+      "llm_reasoning": "Moderate Li content (1.0500) and high Mn(II) content (0.6690) suggest good performance based on training data trends. F content (0.3000) may enhance capacity retention."
+    },
+    {
+      "sample_index": "616",
+      "Li": 1.05,
+      "Mn(II)": 0.575,
+      "Mn(III)": 0.05,
+      "Mn(IV)": 0.0,
+      "Ti": 0.3500000000000001,
+      "Nb": 0.0,
+      "O": 1.75,
+      "F": 0.25,
+      "llm_rank": 3,
+      "llm_reasoning": "Li content (1.0500) and Mn(II) content (0.5750) are promising, and Ti content (0.3500) aligns with training data patterns for stability and retention."
+    },
+    {
+      "sample_index": "1551",
+      "Li": 1.1,
+      "Mn(II)": 0.535,
+      "Mn(III)": 0.01,
+      "Mn(IV)": 0.0,
+      "Ti": 0.4000000000000001,
+      "Nb": 0.0,
+      "O": 1.8,
+      "F": 0.2,
+      "llm_rank": 4,
+      "llm_reasoning": "Li content (1.1000) and Mn(II) content (0.5350) are favorable, with Ti content (0.4000) potentially enhancing stability. F content (0.2000) supports retention."
+    },
+    {
+      "sample_index": "1933",
+      "Li": 1.15,
+      "Mn(II)": 0.951,
+      "Mn(III)": 0.016,
+      "Mn(IV)": 0.0,
+      "Ti": 0.2,
+      "Nb": 0.0,
+      "O": 1.9,
+      "F": 0.1,
+      "llm_rank": 5,
+      "llm_reasoning": "Li content (1.1500) and Mn(II) content (0.9510) are high, which could lead to strong discharge capacity. F content (0.1000) supports retention, though Mn(III) content is lower than optimal."
+    }
+  ],
+  "selection_strategy": "knowledge_enhanced_reasoning",
+  "acquisition_function_parameters": {
+    "function_name": "qEHVI",
+    "beta": null,
+    "reference_point": null,
+    "optimization_direction": "max"
+  },
+  "model_information": {
+    "model_type": "GP",
+    "target_dimension": 2,
+    "feature_names": [
+      "Li",
+      "Mn(II)",
+      "Mn(III)",
+      "Mn(IV)",
+      "Ti",
+      "Nb",
+      "O",
+      "F"
+    ],
+    "training_samples": 37
+  },
+  "llm_reasoning_results": {
+    "selected_count": 5,
+    "llm_reasoning": "",
+    "prompt_used": ""
+  }
+}

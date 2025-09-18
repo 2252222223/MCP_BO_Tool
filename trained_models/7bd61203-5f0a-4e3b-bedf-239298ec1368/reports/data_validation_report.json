@@ -1,0 +1,1172 @@
+{
+  "validation_timestamp": "2025-09-10T14:48:27.598756",
+  "dataset_info": {
+    "shape": [
+      20,
+      8
+    ],
+    "target_column": [
+      "TEC",
+      "TEC2"
+    ],
+    "is_multi_target": true,
+    "task_type": "regression",
+    "features_analyzed": 6
+  },
+  "validation_results": [
+    {
+      "check_name": "feature_names",
+      "passed": true,
+      "issues": [],
+      "details": {
+        "original_columns": [
+          "Fe",
+          "Ni",
+          "Co",
+          "Cr",
+          "V",
+          "Cu",
+          "TEC",
+          "TEC2"
+        ],
+        "normalized_columns": [
+          "Fe",
+          "Ni",
+          "Co",
+          "Cr",
+          "V",
+          "Cu",
+          "TEC",
+          "TEC2"
+        ],
+        "column_mapping": {
+          "Fe": "Fe",
+          "Ni": "Ni",
+          "Co": "Co",
+          "Cr": "Cr",
+          "V": "V",
+          "Cu": "Cu",
+          "TEC": "TEC",
+          "TEC2": "TEC2"
+        },
+        "changes_made": 0
+      }
+    },
+    {
+      "check_name": "data_dimensions",
+      "passed": false,
+      "issues": [
+        "Training data has insufficient samples: 20 < 50"
+      ],
+      "details": {
+        "train_shape": [
+          20,
+          8
+        ]
+      }
+    },
+    {
+      "check_name": "multi_target_variables",
+      "passed": true,
+      "issues": [
+        "High correlations between targets: [('TEC', 'TEC2', np.float64(1.0))]"
+      ],
+      "details": {
+        "num_targets": 2,
+        "target_columns": [
+          "TEC",
+          "TEC2"
+        ],
+        "individual_reports": {
+          "TEC": {
+            "check_name": "target_variable_TEC",
+            "passed": true,
+            "issues": [],
+            "details": {
+              "total_samples": 20,
+              "missing_values": 0,
+              "unique_values": 20,
+              "data_type": "float64",
+              "inferred_task_type": "regression",
+              "mean": 7.354999999999999,
+              "std": 3.2994281801229546,
+              "min": 0.2,
+              "max": 12.21,
+              "skewness": -0.7446011180534903,
+              "kurtosis": -0.19203528124747615
+            }
+          },
+          "TEC2": {
+            "check_name": "target_variable_TEC2",
+            "passed": true,
+            "issues": [],
+            "details": {
+              "total_samples": 20,
+              "missing_values": 0,
+              "unique_values": 20,
+              "data_type": "float64",
+              "inferred_task_type": "regression",
+              "mean": 7.354999999999999,
+              "std": 3.2994281801229546,
+              "min": 0.2,
+              "max": 12.21,
+              "skewness": -0.7446011180534903,
+              "kurtosis": -0.19203528124747615
+            }
+          }
+        },
+        "target_correlations": {
+          "TEC": {
+            "TEC": 1.0,
+            "TEC2": 1.0
+          },
+          "TEC2": {
+            "TEC": 1.0,
+            "TEC2": 1.0
+          }
+        },
+        "overall_stats": {
+          "total_samples": 20,
+          "missing_values_per_target": {
+            "TEC": 0,
+            "TEC2": 0
+          },
+          "data_types": {
+            "TEC": "float64",
+            "TEC2": "float64"
+          }
+        }
+      }
+    },
+    {
+      "check_name": "data_leakage_TEC",
+      "passed": false,
+      "issues": [
+        "High suspicion data leakage: 'TEC2' (correlation: 1.000)",
+        "High suspicion data leakage: 'TEC2' (correlation: 1.000)"
+      ],
+      "details": {
+        "suspicious_features": [
+          {
+            "feature": "TEC2",
+            "correlation": 1.0,
+            "suspicion_level": "high"
+          },
+          {
+            "feature": "TEC2",
+            "correlation": 1.0,
+            "suspicion_level": "high",
+            "reason": "perfect_prediction"
+          }
+        ],
+        "total_features_analyzed": 7,
+        "correlation_threshold": 0.95
+      }
+    },
+    {
+      "check_name": "data_leakage_TEC2",
+      "passed": false,
+      "issues": [
+        "High suspicion data leakage: 'TEC' (correlation: 1.000)",
+        "High suspicion data leakage: 'TEC' (correlation: 1.000)"
+      ],
+      "details": {
+        "suspicious_features": [
+          {
+            "feature": "TEC",
+            "correlation": 1.0,
+            "suspicion_level": "high"
+          },
+          {
+            "feature": "TEC",
+            "correlation": 1.0,
+            "suspicion_level": "high",
+            "reason": "perfect_prediction"
+          }
+        ],
+        "total_features_analyzed": 7,
+        "correlation_threshold": 0.95
+      }
+    },
+    {
+      "check_name": "sample_balance_TEC",
+      "passed": true,
+      "issues": [
+        "Small sample size for regression: 20 samples"
+      ],
+      "details": {
+        "task_type": "regression",
+        "target_statistics": {
+          "count": 20,
+          "mean": 7.354999999999999,
+          "std": 3.2994281801229546,
+          "min": 0.2,
+          "max": 12.21,
+          "25th_percentile": 5.735,
+          "50th_percentile": 8.185,
+          "75th_percentile": 9.68,
+          "skewness": -0.7446011180534903,
+          "kurtosis": -0.19203528124747615
+        },
+        "outlier_ratio": 0.0,
+        "minority_class_ratio": null,
+        "minority_classes": null,
+        "total_samples": 20,
+        "min_samples_per_class": null
+      }
+    },
+    {
+      "check_name": "sample_balance_TEC2",
+      "passed": true,
+      "issues": [
+        "Small sample size for regression: 20 samples"
+      ],
+      "details": {
+        "task_type": "regression",
+        "target_statistics": {
+          "count": 20,
+          "mean": 7.354999999999999,
+          "std": 3.2994281801229546,
+          "min": 0.2,
+          "max": 12.21,
+          "25th_percentile": 5.735,
+          "50th_percentile": 8.185,
+          "75th_percentile": 9.68,
+          "skewness": -0.7446011180534903,
+          "kurtosis": -0.19203528124747615
+        },
+        "outlier_ratio": 0.0,
+        "minority_class_ratio": null,
+        "minority_classes": null,
+        "total_samples": 20,
+        "min_samples_per_class": null
+      }
+    },
+    {
+      "check_name": "feature_correlations",
+      "passed": false,
+      "issues": [
+        "Found 7 high feature correlations (threshold: 0.7)",
+        "Excessive multicollinearity detected - consider feature selection"
+      ],
+      "details": {
+        "task_type": "regression",
+        "correlation_threshold": 0.7,
+        "feature_classification": {
+          "continuous": [
+            "Fe",
+            "Co",
+            "Cr",
+            "TEC2"
+          ],
+          "categorical": [
+            "Ni",
+            "V",
+            "Cu"
+          ],
+          "target": "TEC"
+        },
+        "correlation_matrices": {
+          "continuous_continuous": {
+            "correlation_matrix": {
+              "pearson": {
+                "Fe": {
+                  "Fe": 1.0,
+                  "Co": -0.6302011777362168,
+                  "Cr": -0.6566259194592842,
+                  "TEC2": -0.10221145175267995
+                },
+                "Co": {
+                  "Fe": -0.6302011777362168,
+                  "Co": 1.0,
+                  "Cr": 0.2639411844220438,
+                  "TEC2": -0.14588606807612167
+                },
+                "Cr": {
+                  "Fe": -0.6566259194592842,
+                  "Co": 0.2639411844220438,
+                  "Cr": 1.0,
+                  "TEC2": -0.2916598190636896
+                },
+                "TEC2": {
+                  "Fe": -0.10221145175267995,
+                  "Co": -0.14588606807612167,
+                  "Cr": -0.2916598190636896,
+                  "TEC2": 1.0
+                }
+              },
+              "spearman": {
+                "Fe": {
+                  "Fe": 1.0,
+                  "Co": -0.4663644567291416,
+                  "Cr": -0.5722715139366846,
+                  "TEC2": -0.1266016799702247
+                },
+                "Co": {
+                  "Fe": -0.4663644567291416,
+                  "Co": 1.0,
+                  "Cr": 0.05799536541567099,
+                  "TEC2": -0.14781364388289508
+                },
+                "Cr": {
+                  "Fe": -0.5722715139366846,
+                  "Co": 0.05799536541567099,
+                  "Cr": 1.0,
+                  "TEC2": -0.15748527365708628
+                },
+                "TEC2": {
+                  "Fe": -0.1266016799702247,
+                  "Co": -0.14781364388289508,
+                  "Cr": -0.15748527365708628,
+                  "TEC2": 1.0
+                }
+              }
+            },
+            "high_correlations": [],
+            "method": "pearson_spearman",
+            "visualizations": {
+              "plots_generated": [
+                "continuous_pearson_correlation",
+                "continuous_spearman_correlation"
+              ],
+              "high_correlations_count": 0,
+              "features_analyzed": 4
+            }
+          },
+          "categorical_categorical": {
+            "correlation_matrix": {
+              "Ni": {
+                "Ni": 1.0,
+                "V": 0.8579691784155833,
+                "Cu": 0.33333333333333337
+              },
+              "V": {
+                "Ni": 0.8579691784155833,
+                "V": 1.0,
+                "Cu": 0.19245008972987526
+              },
+              "Cu": {
+                "Ni": 0.33333333333333337,
+                "V": 0.19245008972987526,
+                "Cu": 1.0
+              }
+            },
+            "high_correlations": [
+              {
+                "feature1": "Ni",
+                "feature2": "V",
+                "correlation_type": "categorical-categorical",
+                "cramers_v": 0.8579691784155833,
+                "max_correlation": 0.8579691784155833
+              }
+            ],
+            "method": "cramers_v",
+            "visualizations": {
+              "plots_generated": [
+                "categorical_cramers_v_correlation",
+                "categorical_high_associations_summary"
+              ],
+              "high_associations_count": 1,
+              "features_analyzed": 3
+            }
+          },
+          "continuous_categorical": {
+            "correlation_matrix": {
+              "Ni": {
+                "Fe": 0.39679214956680925,
+                "Co": 0.743049596519673,
+                "Cr": 0.3662227854596283,
+                "TEC2": 0.12452743439359801
+              },
+              "V": {
+                "Fe": 0.3870565742099216,
+                "Co": 0.613242986067926,
+                "Cr": 0.3452637926814524,
+                "TEC2": 0.025061587293606198
+              },
+              "Cu": {
+                "Fe": 0.008834423257603684,
+                "Co": 0.0008540407170120078,
+                "Cr": 0.0034037527535231886,
+                "TEC2": 0.03958424044289675
+              }
+            },
+            "high_correlations": [
+              {
+                "feature1": "Fe",
+                "feature2": "Ni",
+                "correlation_type": "continuous-categorical",
+                "correlation_ratio": 0.39679214956680925,
+                "max_correlation": 0.39679214956680925
+              },
+              {
+                "feature1": "Fe",
+                "feature2": "V",
+                "correlation_type": "continuous-categorical",
+                "correlation_ratio": 0.3870565742099216,
+                "max_correlation": 0.3870565742099216
+              },
+              {
+                "feature1": "Co",
+                "feature2": "Ni",
+                "correlation_type": "continuous-categorical",
+                "correlation_ratio": 0.743049596519673,
+                "max_correlation": 0.743049596519673
+              },
+              {
+                "feature1": "Co",
+                "feature2": "V",
+                "correlation_type": "continuous-categorical",
+                "correlation_ratio": 0.613242986067926,
+                "max_correlation": 0.613242986067926
+              },
+              {
+                "feature1": "Cr",
+                "feature2": "Ni",
+                "correlation_type": "continuous-categorical",
+                "correlation_ratio": 0.3662227854596283,
+                "max_correlation": 0.3662227854596283
+              },
+              {
+                "feature1": "Cr",
+                "feature2": "V",
+                "correlation_type": "continuous-categorical",
+                "correlation_ratio": 0.3452637926814524,
+                "max_correlation": 0.3452637926814524
+              }
+            ],
+            "method": "correlation_ratio",
+            "visualizations": {
+              "plots_generated": [
+                "mixed_correlation_ratio",
+                "mixed_high_correlations_summary"
+              ],
+              "high_correlations_count": 1,
+              "continuous_features_analyzed": 4,
+              "categorical_features_analyzed": 3
+            }
+          }
+        },
+        "high_correlations": [
+          {
+            "feature1": "Ni",
+            "feature2": "V",
+            "correlation_type": "categorical-categorical",
+            "cramers_v": 0.8579691784155833,
+            "max_correlation": 0.8579691784155833
+          },
+          {
+            "feature1": "Fe",
+            "feature2": "Ni",
+            "correlation_type": "continuous-categorical",
+            "correlation_ratio": 0.39679214956680925,
+            "max_correlation": 0.39679214956680925
+          },
+          {
+            "feature1": "Fe",
+            "feature2": "V",
+            "correlation_type": "continuous-categorical",
+            "correlation_ratio": 0.3870565742099216,
+            "max_correlation": 0.3870565742099216
+          },
+          {
+            "feature1": "Co",
+            "feature2": "Ni",
+            "correlation_type": "continuous-categorical",
+            "correlation_ratio": 0.743049596519673,
+            "max_correlation": 0.743049596519673
+          },
+          {
+            "feature1": "Co",
+            "feature2": "V",
+            "correlation_type": "continuous-categorical",
+            "correlation_ratio": 0.613242986067926,
+            "max_correlation": 0.613242986067926
+          },
+          {
+            "feature1": "Cr",
+            "feature2": "Ni",
+            "correlation_type": "continuous-categorical",
+            "correlation_ratio": 0.3662227854596283,
+            "max_correlation": 0.3662227854596283
+          },
+          {
+            "feature1": "Cr",
+            "feature2": "V",
+            "correlation_type": "continuous-categorical",
+            "correlation_ratio": 0.3452637926814524,
+            "max_correlation": 0.3452637926814524
+          }
+        ],
+        "target_correlations": {
+          "TEC": {
+            "continuous_features": {
+              "Fe": {
+                "method": "pearson",
+                "value": -0.10221145175267993
+              },
+              "Co": {
+                "method": "pearson",
+                "value": -0.14588606807612137
+              },
+              "Cr": {
+                "method": "pearson",
+                "value": -0.29165981906368943
+              },
+              "TEC2": {
+                "method": "pearson",
+                "value": 0.9999999999999999
+              }
+            },
+            "categorical_features": {
+              "Ni": {
+                "method": "correlation_ratio",
+                "value": 0.12452743439359801
+              },
+              "V": {
+                "method": "correlation_ratio",
+                "value": 0.025061587293606198
+              },
+              "Cu": {
+                "method": "correlation_ratio",
+                "value": 0.03958424044289675
+              }
+            },
+            "task_type": "regression",
+            "visualizations": {
+              "plots_generated": [
+                "feature_target_continuous_correlation",
+                "feature_target_continuous_summary",
+                "feature_target_categorical_association",
+                "feature_target_categorical_summary"
+              ],
+              "continuous_features_analyzed": 4,
+              "categorical_features_analyzed": 3,
+              "target_column": "TEC",
+              "task_type": "regression"
+            }
+          },
+          "TEC2": {
+            "continuous_features": {
+              "Fe": {
+                "method": "pearson",
+                "value": -0.10221145175267993
+              },
+              "Co": {
+                "method": "pearson",
+                "value": -0.14588606807612137
+              },
+              "Cr": {
+                "method": "pearson",
+                "value": -0.29165981906368943
+              },
+              "TEC2": {
+                "method": "pearson",
+                "value": 0.9999999999999999
+              }
+            },
+            "categorical_features": {
+              "Ni": {
+                "method": "correlation_ratio",
+                "value": 0.12452743439359801
+              },
+              "V": {
+                "method": "correlation_ratio",
+                "value": 0.025061587293606198
+              },
+              "Cu": {
+                "method": "correlation_ratio",
+                "value": 0.03958424044289675
+              }
+            },
+            "task_type": "regression",
+            "visualizations": {
+              "plots_generated": [
+                "feature_target_continuous_correlation",
+                "feature_target_continuous_summary",
+                "feature_target_categorical_association",
+                "feature_target_categorical_summary"
+              ],
+              "continuous_features_analyzed": 4,
+              "categorical_features_analyzed": 3,
+              "target_column": "TEC2",
+              "task_type": "regression"
+            }
+          }
+        },
+        "correlation_summary": {
+          "total_high_correlations": 7,
+          "correlation_types": {
+            "categorical-categorical": 1,
+            "continuous-categorical": 6
+          },
+          "strongest_correlations": [
+            {
+              "feature1": "Ni",
+              "feature2": "V",
+              "correlation_type": "categorical-categorical",
+              "cramers_v": 0.8579691784155833,
+              "max_correlation": 0.8579691784155833
+            },
+            {
+              "feature1": "Co",
+              "feature2": "Ni",
+              "correlation_type": "continuous-categorical",
+              "correlation_ratio": 0.743049596519673,
+              "max_correlation": 0.743049596519673
+            },
+            {
+              "feature1": "Co",
+              "feature2": "V",
+              "correlation_type": "continuous-categorical",
+              "correlation_ratio": 0.613242986067926,
+              "max_correlation": 0.613242986067926
+            },
+            {
+              "feature1": "Fe",
+              "feature2": "Ni",
+              "correlation_type": "continuous-categorical",
+              "correlation_ratio": 0.39679214956680925,
+              "max_correlation": 0.39679214956680925
+            },
+            {
+              "feature1": "Fe",
+              "feature2": "V",
+              "correlation_type": "continuous-categorical",
+              "correlation_ratio": 0.3870565742099216,
+              "max_correlation": 0.3870565742099216
+            }
+          ],
+          "recommendations": [
+            "Consider feature selection to reduce multicollinearity",
+            "Combine or remove redundant categorical features",
+            "Consider feature engineering to reduce mixed correlations"
+          ]
+        },
+        "is_multi_target": true
+      }
+    },
+    {
+      "check_name": "multicollinearity_detection",
+      "passed": false,
+      "status": "WARNING",
+      "issues": [
+        "Detected 6 features with high VIF (>= 5.0)",
+        "Found 7 highly correlated feature pairs"
+      ],
+      "details": {
+        "vif_threshold": 5.0,
+        "low_cardinality_threshold": 10,
+        "total_features_analyzed": 3,
+        "excluded_features": [],
+        "high_cardinality_features": [],
+        "encoding_details": {
+          "Ni": {
+            "method": "one_hot",
+            "unique_count": 4,
+            "dummy_columns": [
+              "Ni_0.091",
+              "Ni_0.167",
+              "Ni_0.3"
+            ]
+          },
+          "V": {
+            "method": "one_hot",
+            "unique_count": 3,
+            "dummy_columns": [
+              "V_0.06",
+              "V_0.082"
+            ]
+          },
+          "Cu": {
+            "method": "one_hot",
+            "unique_count": 2,
+            "dummy_columns": [
+              "Cu_0.05"
+            ]
+          }
+        },
+        "categorical_vif_details": {
+          "Ni": {
+            "method": "one_hot_aggregated",
+            "max_vif": 1000.0,
+            "mean_vif": 1000.0,
+            "individual_vifs": {
+              "Ni_0.091": 1000.0,
+              "Ni_0.167": 1000.0,
+              "Ni_0.3": 1000.0
+            },
+            "dummy_count": 3
+          },
+          "V": {
+            "method": "one_hot_aggregated",
+            "max_vif": 1000.0,
+            "mean_vif": 1000.0,
+            "individual_vifs": {
+              "V_0.06": 1000.0,
+              "V_0.082": 1000.0
+            },
+            "dummy_count": 2
+          },
+          "Cu": {
+            "method": "one_hot_aggregated",
+            "max_vif": 1000.0,
+            "mean_vif": 1000.0,
+            "individual_vifs": {
+              "Cu_0.05": 1000.0
+            },
+            "dummy_count": 1
+          }
+        },
+        "vif_scores": {
+          "Ni": 1000.0,
+          "V": 1000.0,
+          "Cu": 1000.0,
+          "Fe": 1000.0,
+          "Co": 1000.0,
+          "Cr": 1000.0
+        },
+        "high_vif_features": [
+          {
+            "feature": "Ni",
+            "vif_score": 1000.0,
+            "r_squared": 0.999,
+            "encoding_method": "one_hot",
+            "dummy_details": {
+              "method": "one_hot_aggregated",
+              "max_vif": 1000.0,
+              "mean_vif": 1000.0,
+              "individual_vifs": {
+                "Ni_0.091": 1000.0,
+                "Ni_0.167": 1000.0,
+                "Ni_0.3": 1000.0
+              },
+              "dummy_count": 3
+            }
+          },
+          {
+            "feature": "V",
+            "vif_score": 1000.0,
+            "r_squared": 0.999,
+            "encoding_method": "one_hot",
+            "dummy_details": {
+              "method": "one_hot_aggregated",
+              "max_vif": 1000.0,
+              "mean_vif": 1000.0,
+              "individual_vifs": {
+                "V_0.06": 1000.0,
+                "V_0.082": 1000.0
+              },
+              "dummy_count": 2
+            }
+          },
+          {
+            "feature": "Cu",
+            "vif_score": 1000.0,
+            "r_squared": 0.999,
+            "encoding_method": "one_hot",
+            "dummy_details": {
+              "method": "one_hot_aggregated",
+              "max_vif": 1000.0,
+              "mean_vif": 1000.0,
+              "individual_vifs": {
+                "Cu_0.05": 1000.0
+              },
+              "dummy_count": 1
+            }
+          },
+          {
+            "feature": "Fe",
+            "vif_score": 1000.0,
+            "r_squared": 0.999,
+            "encoding_method": "continuous"
+          },
+          {
+            "feature": "Co",
+            "vif_score": 1000.0,
+            "r_squared": 0.999,
+            "encoding_method": "continuous"
+          },
+          {
+            "feature": "Cr",
+            "vif_score": 1000.0,
+            "r_squared": 0.999,
+            "encoding_method": "continuous"
+          }
+        ],
+        "multicollinear_pairs": [
+          {
+            "feature1": "Ni",
+            "feature2": "V",
+            "correlation_type": "categorical-categorical",
+            "cramers_v": 0.8579691784155833,
+            "max_correlation": 0.8579691784155833
+          },
+          {
+            "feature1": "Fe",
+            "feature2": "Ni",
+            "correlation_type": "continuous-categorical",
+            "correlation_ratio": 0.39679214956680925,
+            "max_correlation": 0.39679214956680925
+          },
+          {
+            "feature1": "Fe",
+            "feature2": "V",
+            "correlation_type": "continuous-categorical",
+            "correlation_ratio": 0.3870565742099216,
+            "max_correlation": 0.3870565742099216
+          },
+          {
+            "feature1": "Co",
+            "feature2": "Ni",
+            "correlation_type": "continuous-categorical",
+            "correlation_ratio": 0.743049596519673,
+            "max_correlation": 0.743049596519673
+          },
+          {
+            "feature1": "Co",
+            "feature2": "V",
+            "correlation_type": "continuous-categorical",
+            "correlation_ratio": 0.613242986067926,
+            "max_correlation": 0.613242986067926
+          },
+          {
+            "feature1": "Cr",
+            "feature2": "Ni",
+            "correlation_type": "continuous-categorical",
+            "correlation_ratio": 0.3662227854596283,
+            "max_correlation": 0.3662227854596283
+          },
+          {
+            "feature1": "Cr",
+            "feature2": "V",
+            "correlation_type": "continuous-categorical",
+            "correlation_ratio": 0.3452637926814524,
+            "max_correlation": 0.3452637926814524
+          }
+        ],
+        "average_vif": 1000.0,
+        "max_vif": 1000.0,
+        "recommendations": [
+          "One-hot encoded features (≤10 categories): Ni, V, Cu",
+          "One-hot encoded features with high VIF (consider merging categories): Ni, V, Cu",
+          "Continuous features with high VIF (consider removal): Fe, Co, Cr",
+          "Apply dimensionality reduction techniques (PCA, ICA) for high VIF features",
+          "Use regularized models (Ridge, Lasso, Elastic Net) to handle multicollinearity",
+          "Remove one feature from highly correlated pairs",
+          "Combine correlated features through feature engineering"
+        ],
+        "vif_visualization": {
+          "plots_generated": [
+            "vif_scores",
+            "vif_threshold_analysis",
+            "categorical_vif_details",
+            "encoding_strategy_summary"
+          ],
+          "plot_paths": [
+            "trained_models/7bd61203-5f0a-4e3b-bedf-239298ec1368/feature_plots/correlations/vif_scores.png",
+            "trained_models/7bd61203-5f0a-4e3b-bedf-239298ec1368/feature_plots/correlations/vif_threshold_analysis.png",
+            "trained_models/7bd61203-5f0a-4e3b-bedf-239298ec1368/feature_plots/correlations/categorical_vif_details.png",
+            "trained_models/7bd61203-5f0a-4e3b-bedf-239298ec1368/feature_plots/correlations/encoding_strategy_summary.png"
+          ],
+          "summary": "Generated 4 VIF visualization plots"
+        }
+      }
+    },
+    {
+      "check_name": "feature_distributions",
+      "passed": false,
+      "status": "WARNING",
+      "issues": [
+        "Feature 'Fe' has high outlier ratio (20.0%)",
+        "Feature 'Co' is highly skewed (-1.53)",
+        "Feature 'Co' has high outlier ratio (20.0%)",
+        "Feature 'Co' significantly deviates from normal distribution",
+        "Feature 'Ni' has severe class imbalance (ratio: 15.0)",
+        "Feature 'V' has severe class imbalance (ratio: 18.0)"
+      ],
+      "details": {
+        "continuous_distributions": {
+          "features_analyzed": 3,
+          "normality_tests": {
+            "Fe": {
+              "shapiro": {
+                "statistic": 0.9598395972630515,
+                "p_value": 0.5406495488821303,
+                "is_normal": true
+              },
+              "dagostino": {
+                "statistic": 1.4612955093950117,
+                "p_value": 0.4815969323574436,
+                "is_normal": true
+              }
+            },
+            "Co": {
+              "shapiro": {
+                "statistic": 0.853452234265528,
+                "p_value": 0.006093059325565789,
+                "is_normal": false
+              },
+              "dagostino": {
+                "statistic": 16.29606970647425,
+                "p_value": 0.00028930332487025166,
+                "is_normal": false
+              }
+            },
+            "Cr": {
+              "shapiro": {
+                "statistic": 0.8184371883157203,
+                "p_value": 0.001649063263591915,
+                "is_normal": false
+              },
+              "dagostino": {
+                "statistic": 3.7416436110223197,
+                "p_value": 0.15399705417100698,
+                "is_normal": true
+              }
+            }
+          },
+          "skewness_analysis": {
+            "Fe": {
+              "value": 0.16676572866621012,
+              "interpretation": "approximately symmetric",
+              "severity": "low"
+            },
+            "Co": {
+              "value": -1.527752894216564,
+              "interpretation": "highly skewed",
+              "severity": "high"
+            },
+            "Cr": {
+              "value": -0.9188786762271173,
+              "interpretation": "moderately skewed",
+              "severity": "moderate"
+            }
+          },
+          "outlier_detection": {
+            "Fe": {
+              "count": 4,
+              "ratio": 0.2,
+              "lower_bound": 0.24500000000000002,
+              "upper_bound": 0.4169999999999999,
+              "severity": "high"
+            },
+            "Co": {
+              "count": 4,
+              "ratio": 0.2,
+              "lower_bound": 0.4062500000000001,
+              "upper_bound": 0.6742499999999999,
+              "severity": "high"
+            },
+            "Cr": {
+              "count": 0,
+              "ratio": 0.0,
+              "lower_bound": -0.007374999999999993,
+              "upper_bound": 0.17362499999999997,
+              "severity": "low"
+            }
+          },
+          "distribution_statistics": {
+            "Fe": {
+              "count": 20,
+              "mean": 0.33665,
+              "std": 0.05743305026862054,
+              "min": 0.21,
+              "max": 0.465,
+              "q25": 0.3095,
+              "median": 0.333,
+              "q75": 0.3525,
+              "skewness": 0.16676572866621012,
+              "kurtosis": 0.5175242848144208
+            },
+            "Co": {
+              "count": 20,
+              "mean": 0.5244500000000001,
+              "std": 0.10964606936099347,
+              "min": 0.175,
+              "max": 0.692,
+              "q25": 0.50675,
+              "median": 0.5425,
+              "q75": 0.57375,
+              "skewness": -1.527752894216564,
+              "kurtosis": 3.441382272870973
+            },
+            "Cr": {
+              "count": 20,
+              "mean": 0.0785,
+              "std": 0.04453207005246775,
+              "min": 0.0,
+              "max": 0.133,
+              "q25": 0.0605,
+              "median": 0.1,
+              "q75": 0.10575,
+              "skewness": -0.9188786762271173,
+              "kurtosis": -0.5764060995454345
+            }
+          },
+          "issues": [
+            "Feature 'Fe' has high outlier ratio (20.0%)",
+            "Feature 'Co' is highly skewed (-1.53)",
+            "Feature 'Co' has high outlier ratio (20.0%)",
+            "Feature 'Co' significantly deviates from normal distribution"
+          ],
+          "recommendations": [
+            "Investigate and handle outliers in 'Fe'",
+            "Consider transformation for 'Co' to reduce skewness",
+            "Investigate and handle outliers in 'Co'",
+            "Consider transformation or non-parametric methods for 'Co'"
+          ]
+        },
+        "categorical_distributions": {
+          "features_analyzed": 3,
+          "distribution_statistics": {
+            "Ni": {
+              "count": 20,
+              "unique_count": 4,
+              "most_common_value": 0.0,
+              "most_common_count": 15,
+              "most_common_ratio": 0.75,
+              "least_common_value": 0.3,
+              "least_common_count": 1,
+              "least_common_ratio": 0.05
+            },
+            "V": {
+              "count": 20,
+              "unique_count": 3,
+              "most_common_value": 0.0,
+              "most_common_count": 18,
+              "most_common_ratio": 0.9,
+              "least_common_value": 0.082,
+              "least_common_count": 1,
+              "least_common_ratio": 0.05
+            },
+            "Cu": {
+              "count": 20,
+              "unique_count": 2,
+              "most_common_value": 0.0,
+              "most_common_count": 15,
+              "most_common_ratio": 0.75,
+              "least_common_value": 0.05,
+              "least_common_count": 5,
+              "least_common_ratio": 0.25
+            }
+          },
+          "imbalance_analysis": {
+            "Ni": {
+              "gini_coefficient": -0.9249999999999998,
+              "imbalance_ratio": 15.0,
+              "max_class_proportion": 0.75,
+              "min_class_proportion": 0.05,
+              "entropy": 1.1917601481809734,
+              "severity": "severe_imbalance"
+            },
+            "V": {
+              "gini_coefficient": -0.1999999999999996,
+              "imbalance_ratio": 18.0,
+              "max_class_proportion": 0.9,
+              "min_class_proportion": 0.05,
+              "entropy": 0.5689955935892812,
+              "severity": "severe_imbalance"
+            },
+            "Cu": {
+              "gini_coefficient": 0.25,
+              "imbalance_ratio": 3.0,
+              "max_class_proportion": 0.75,
+              "min_class_proportion": 0.25,
+              "entropy": 0.8112781244591328,
+              "severity": "mild_imbalance"
+            }
+          },
+          "cardinality_analysis": {
+            "Ni": {
+              "cardinality": 4,
+              "cardinality_ratio": 0.2,
+              "assessment": "moderate"
+            },
+            "V": {
+              "cardinality": 3,
+              "cardinality_ratio": 0.15,
+              "assessment": "moderate"
+            },
+            "Cu": {
+              "cardinality": 2,
+              "cardinality_ratio": 0.1,
+              "assessment": "appropriate"
+            }
+          },
+          "issues": [
+            "Feature 'Ni' has severe class imbalance (ratio: 15.0)",
+            "Feature 'V' has severe class imbalance (ratio: 18.0)"
+          ],
+          "recommendations": [
+            "Consider balancing techniques for 'Ni'",
+            "Consider balancing techniques for 'V'"
+          ]
+        },
+        "distribution_issues": [],
+        "normality_tests": {},
+        "skewness_analysis": {},
+        "outlier_detection": {},
+        "summary_statistics": {},
+        "analysis_summary": {
+          "total_features_analyzed": 6,
+          "continuous_features_count": 3,
+          "categorical_features_count": 3,
+          "total_issues_found": 6,
+          "distribution_quality": "poor",
+          "recommendations": [
+            "Investigate and handle outliers in 'Co'",
+            "Consider balancing techniques for 'V'",
+            "Consider transformation for 'Co' to reduce skewness",
+            "Consider transformation or non-parametric methods for 'Co'",
+            "Investigate and handle outliers in 'Fe'",
+            "Consider balancing techniques for 'Ni'"
+          ]
+        },
+        "visualizations": {
+          "plots_generated": [
+            "continuous_feature_distributions",
+            "continuous_feature_outliers",
+            "continuous_feature_violin_plots",
+            "continuous_feature_normality",
+            "categorical_feature_distributions",
+            "categorical_feature_cardinality",
+            "feature_distributions_summary"
+          ],
+          "continuous_features_analyzed": 3,
+          "categorical_features_analyzed": 3,
+          "target_column": [
+            "TEC",
+            "TEC2"
+          ],
+          "task_type": "regression",
+          "target_is_multi": true
+        }
+      }
+    }
+  ],
+  "quality_assessment": {
+    "overall_score": 0,
+    "score_breakdown": {
+      "base_score": 40.0,
+      "critical_penalties": 60,
+      "warning_penalties": 0,
+      "final_score": 0
+    },
+    "quality_level": "Poor",
+    "passed_checks": 4,
+    "total_checks": 10,
+    "critical_issues": 6,
+    "warning_issues": 0
+  },
+  "recommendations": [
+    "Ensure feature consistency across train/test/validation datasets",
+    "Apply balancing techniques (SMOTE, undersampling, class weights)",
+    "Investigate high correlations and consider feature selection",
+    "Consider target transformation for heavily skewed targets",
+    "Address distribution issues through transformation or preprocessing",
+    "Resolve multicollinearity using VIF-guided feature selection or regularization",
+    "Address multicollinearity through feature selection or regularization"
+  ],
+  "data_ready_for_training": false
+}

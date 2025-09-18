@@ -21,7 +21,7 @@ from datetime import datetime
 import shutil
 import zipfile
 import os
-
+from .config import BASE_URL,DOWNLOAD_URL,get_download_url,get_static_url
 # GP-specific imports
 from .gp_wrapper import GPWrapper
 
@@ -46,7 +46,7 @@ from .academic_report_generator import AcademicReportGenerator
 from .html_report_generator import HTMLReportGenerator
 from .visualization_generator import VisualizationGenerator
 
-base_url = "http://127.0.0.1:8080"
+
 logger = logging.getLogger(__name__)
 
 
@@ -897,9 +897,11 @@ class TrainingEngine:
             
             # Add download info if model was saved
             if save_model and zip_path:
+                html_relative_path = get_static_url(html_report_path)
+                zip_relative_path = get_download_url(zip_path)
                 results.update({
-                    "trained_report_summary": f"You can find the html trained report summary in {base_url}/static/{Path(html_report_path).relative_to(self.models_dir).as_posix()}" if html_report_path else None,
-                    "trained_details": f"All detailed training data are saved in {base_url}/download/file/{Path(zip_path).relative_to(self.models_dir.parent).as_posix()}, which can be downloaded by users for reproducibility and academic research reference."
+                    "trained_report_summary_html_path": f"{html_relative_path}" if html_report_path else None,
+                    "trained_details_zip_path": f"All detailed training data are saved in {zip_relative_path}, which can be downloaded by users for reproducibility and academic research reference."
                 })
             
             logger.info(f"GP training completed successfully in {training_time:.2f} seconds")

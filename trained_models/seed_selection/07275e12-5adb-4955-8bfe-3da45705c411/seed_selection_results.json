@@ -1,0 +1,93 @@
+{
+  "session_id": "07275e12-5adb-4955-8bfe-3da45705c411",
+  "timestamp": "20250912_110221",
+  "optimal_k": 8,
+  "total_candidates": 10000,
+  "selected_seeds_count": 8,
+  "seeds": [
+    {
+      "Lignin": 7.0,
+      "SiO2": 30.6,
+      "2-VN": 2.38,
+      "CeO2": 17.4,
+      "cluster_id": 0.0,
+      "distance_to_centroid": 0.2062864183278235
+    },
+    {
+      "Lignin": 2.9,
+      "SiO2": 29.9,
+      "2-VN": 2.5,
+      "CeO2": 12.4,
+      "cluster_id": 1.0,
+      "distance_to_centroid": 0.1941482730048519
+    },
+    {
+      "Lignin": 7.1,
+      "SiO2": 12.2,
+      "2-VN": 1.56,
+      "CeO2": 17.3,
+      "cluster_id": 2.0,
+      "distance_to_centroid": 0.16980195299438153
+    },
+    {
+      "Lignin": 2.8,
+      "SiO2": 10.3,
+      "2-VN": 2.6,
+      "CeO2": 17.5,
+      "cluster_id": 3.0,
+      "distance_to_centroid": 0.24001348880424725
+    },
+    {
+      "Lignin": 2.8,
+      "SiO2": 28.8,
+      "2-VN": 1.54,
+      "CeO2": 17.7,
+      "cluster_id": 4.0,
+      "distance_to_centroid": 0.12422352983078849
+    },
+    {
+      "Lignin": 2.5,
+      "SiO2": 8.9,
+      "2-VN": 1.54,
+      "CeO2": 12.9,
+      "cluster_id": 5.0,
+      "distance_to_centroid": 0.2079734109758968
+    },
+    {
+      "Lignin": 6.8,
+      "SiO2": 29.7,
+      "2-VN": 1.58,
+      "CeO2": 12.5,
+      "cluster_id": 6.0,
+      "distance_to_centroid": 0.15344660287813483
+    },
+    {
+      "Lignin": 6.9,
+      "SiO2": 10.3,
+      "2-VN": 2.4,
+      "CeO2": 12.9,
+      "cluster_id": 7.0,
+      "distance_to_centroid": 0.19042181419066326
+    }
+  ],
+  "clustering_info": {
+    "k_range": [
+      2,
+      20
+    ],
+    "optimization_method": "elbow",
+    "scaling_method": "standard",
+    "selection_method": "closest_to_centroid"
+  },
+  "cluster_distribution": {
+    "0": 1255,
+    "1": 1305,
+    "2": 1239,
+    "3": 1208,
+    "4": 1271,
+    "5": 1259,
+    "6": 1278,
+    "7": 1185
+  },
+  "seeds_csv_path": "trained_models/seed_selection/07275e12-5adb-4955-8bfe-3da45705c411/selected_seeds.csv"
+}

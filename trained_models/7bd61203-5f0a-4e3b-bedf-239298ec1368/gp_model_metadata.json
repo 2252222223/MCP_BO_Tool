@@ -1,0 +1,103 @@
+{
+  "model_type": "gaussian_process",
+  "target_dimension": 2,
+  "feature_names": [
+    "Fe",
+    "Ni",
+    "Co",
+    "Cr",
+    "V",
+    "Cu"
+  ],
+  "target_names": [
+    "TEC",
+    "TEC2"
+  ],
+  "scaling_method": "none",
+  "outcome_transform": true,
+  "device": "cpu",
+  "dtype": "torch.float64",
+  "is_fitted": true,
+  "save_format": "safe_parameters_only_v2.1",
+  "training_time_seconds": 0.338561,
+  "data_shape": {
+    "n_samples": 20,
+    "n_features": 6,
+    "n_targets": 2
+  },
+  "fitted_at": "2025-09-10T14:48:27.942216",
+  "best_hyperparameters": {
+    "n_models": 2,
+    "models": [
+      {
+        "lengthscales": [
+          [
+            0.4113200215473391,
+            0.5006262308640593,
+            0.5087350189155417,
+            0.17937085341211373,
+            0.5016229190371988,
+            0.5023647832465764
+          ]
+        ],
+        "kernel_type": "RBFKernel",
+        "noise_variance": 0.007435642517896725,
+        "mean_constant": 0.33762703768613683,
+        "mean_type": "ConstantMean",
+        "outcome_means": [
+          [
+            4.718447854656915e-16
+          ]
+        ],
+        "outcome_stdvs": [
+          [
+            1.025978352085154
+          ]
+        ],
+        "model_index": 0
+      },
+      {
+        "lengthscales": [
+          [
+            0.4113200215473391,
+            0.5006262308640593,
+            0.5087350189155417,
+            0.17937085341211373,
+            0.5016229190371988,
+            0.5023647832465764
+          ]
+        ],
+        "kernel_type": "RBFKernel",
+        "noise_variance": 0.007435642517896725,
+        "mean_constant": 0.33762703768613683,
+        "mean_type": "ConstantMean",
+        "outcome_means": [
+          [
+            4.718447854656915e-16
+          ]
+        ],
+        "outcome_stdvs": [
+          [
+            1.025978352085154
+          ]
+        ],
+        "model_index": 1
+      }
+    ],
+    "lengthscales_summary": {
+      "mean": 0.4340066378371381,
+      "std": 0.11875841297163145,
+      "min": 0.17937085341211373,
+      "max": 0.5087350189155417
+    },
+    "noise_variances_summary": {
+      "mean": 0.007435642517896725,
+      "std": 0.0,
+      "min": 0.007435642517896725,
+      "max": 0.007435642517896725
+    },
+    "target_dimension": 2,
+    "outcome_transform": true,
+    "n_parameters": 7
+  }
+}
