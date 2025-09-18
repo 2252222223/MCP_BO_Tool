@@ -580,60 +580,6 @@ async def select_initial_seeds(
         return convert_numpy_to_serializable({"error": error_msg, "traceback": traceback.format_exc()})
 
 
-def test_train_gp_model():
-    # data_source = "/Users/ysl/Documents/Data/SLM.xls"
-    # data_source = "/Users/ysl/Documents/Data/train_data.csv"
-    data_source = "/Users/ysl/Documents/Data/multi_objective_train_data.csv"
-    result = asyncio.run(train_gp_model(
-        data_source=data_source,
-        target_dimension=2,
-    ))
-    print(result)
-
-
-def test_active_learning_evaluation():
-    result = asyncio.run(active_learning_evaluation(
-        model_id="431793a2-89e3-40ae-b68f-e4eb585fddae",
-        acquisition_function="qLogEHVI",
-        optimization_direction="max",
-        candidate_space="/Users/ysl/Documents/Data/multi_objective_candidate_space.csv",
-        top_k=20,
-        enable_random_selection=False,
-        # knowledge_enhanced_reasoning=True,
-        # background_description="""
-        # 这是一个数字游戏，通过给定的x1，x2，x,3,需要能够找到最大值y1与y2，这两个值都是越大越好，但可能会存在拮抗关系，需要找到一个平衡点。
-        # """
-    ))
-    # print(result)
-
-
-def test_select_initial_seeds():
-    """测试种子选择功能"""
-    # 使用现有的多目标候选空间文件进行测试
-    result = asyncio.run(select_initial_seeds(
-        candidate_space="./data_10000.csv",
-        k_range=[2, 20],
-        optimization_method="elbow",
-        scaling_method="standard",
-        selection_method="random",
-        save_results=True,
-        generate_visualization=True
-    ))
-    print(result)
-    print("种子选择测试结果:")
-    print(f"会话ID: {result.get('session_id', 'N/A')}")
-    print(f"最优聚类数: {result.get('optimal_k', 'N/A')}")
-    print(f"总候选点数: {result.get('total_candidates', 'N/A')}")
-    print(f"选择的种子数: {result.get('selected_seeds_count', 'N/A')}")
-    print(f"聚类分布: {result.get('cluster_distribution', 'N/A')}")
-    
-    if 'seeds_csv_path' in result:
-        print(f"种子点文件保存至: {result['seeds_csv_path']}")
-    if 'visualization_path' in result:
-        print(f"可视化图表保存至: {result['visualization_path']}")
-    
-    return result
-
 if __name__ == "__main__":
     # Parse command line arguments
     parser = argparse.ArgumentParser(description="Amap MCP Server")

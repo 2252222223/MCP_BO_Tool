@@ -672,15 +672,15 @@ class PredictionEngine:
             'task_type': model_info['task_type'] if model_info else 'unknown',
             'is_batch': is_batch,
             'target_name': model_info['target_name'] if model_info else 'unknown',
-            'predictions': display_predictions,  # Use display predictions (with labels for classification)
-            'raw_predictions': formatted_raw_predictions,  # Keep raw numeric predictions for label mapping in reports
+            #'predictions': display_predictions,  # Use display predictions (with labels for classification)
+            'predictions': formatted_raw_predictions,  # Keep raw numeric predictions for label mapping in reports
             'confidence_intervals': confidence_intervals,
             'prediction_metadata': {
-                'prediction_timestamp': datetime.now().isoformat(),
+                #'prediction_timestamp': datetime.now().isoformat(),
                 'feature_names': expected_features if expected_features else [],
                 'feature_values': X.tolist() if X is not None else [],
                 'num_samples': X.shape[0] if X is not None else 0,
-                'prediction_time_seconds': (datetime.now() - start_time).total_seconds(),
+                #'prediction_time_seconds': (datetime.now() - start_time).total_seconds(),
             }
         }
 

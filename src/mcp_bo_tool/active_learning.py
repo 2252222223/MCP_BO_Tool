@@ -303,9 +303,15 @@ class ActiveLearningEngine:
                     logger.info(f"HTML报告已生成: {report_path}")
                 except Exception as e:
                     logger.warning(f"生成HTML报告失败: {e}")
-            
+            #精简结果
+            simply_results = {
+                "ranked_candidates": sorted_results["ranked_candidates"][:10],
+                "llm_ranked_candidates": sorted_results["llm_ranked_candidates"][:10] if "llm_ranked_candidates" in sorted_results else None,
+                "selection_strategy": sorted_results["selection_strategy"],
+                "active_learning_report_summary_html_path": results["active_learning_report_summary_html_path"] if "active_learning_report_summary_html_path" in results else None,
+            }
             logger.info(f"主动学习评估完成 - 模型: {model_id}, 评估ID: {evaluation_id}")
-            return results
+            return simply_results
             
         except Exception as e:
             logger.error(f"主动学习评估失败: {str(e)}")

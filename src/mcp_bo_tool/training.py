@@ -888,9 +888,10 @@ class TrainingEngine:
                 },
                 'feature_names': feature_names,
                 'target_names': target_column,
-                'performance_metrics': train_metrics,
-                'cross_validation_results': cv_results,
-                'performance_summary': performance_summary,
+                'train_performance_metrics': train_metrics,
+                "test_performance_metrics": cv_results.get('test_scores', {}),
+                # 'cross_validation_results': cv_results,
+                'test_performance_summary': performance_summary,
                 'scaling_method': scaling_method,
                 'model_path': str(model_path) if model_path else None
             }
