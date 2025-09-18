@@ -1,25 +1,36 @@
-# Logs
-logs
-*.log
-npm-debug.log*
-yarn-debug.log*
-yarn-error.log*
-dev-debug.log
+src/frontend/node_modules/.cache/
+# Python
+__pycache__/
+*.pyc
+venv/
+env/
+.venv/
+.virtualenv/
 
-# Dependency directories
+# Node.js
 node_modules/
+npm-debug.log
+.yarn-integrity
+.cache/
+dist/
+build/
 
-# Environment variables
-.env
-
-# Editor directories and files
-.idea
-.vscode
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.sw?
-
-# OS specific
+# IDE and OS
 .DS_Store
+.pytest_cache
+.idea/
+.vscode/
+*.swp
+*~
+
+# Large files
+*.pack
+*.log
+
+# 忽略前端缓存
+src/frontend/node_modules/.cache/
+.cache/
+*.pack
+node_modules/
+dist/
+build/
