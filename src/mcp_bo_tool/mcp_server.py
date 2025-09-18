@@ -33,8 +33,7 @@ import os
 import re
 
 # FastMCP import
-from fastmcp import FastMCP
-from fastmcp.context import Context
+from fastmcp import FastMCP, Context
 from .training import TrainingEngine
 from .prediction import PredictionEngine
 from .model_manager import ModelManager
