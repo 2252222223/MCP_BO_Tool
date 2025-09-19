@@ -1,5 +1,5 @@
 # BASE_URL = "http://localhost:8080"
-BASE_URL = "http://47.99.180.80/bo"
+BASE_URL = "https://47.99.180.80/bo"
 MCP_PORT = 8080
 DOWNLOAD_URL = "./trained_models"
 from pathlib import Path
