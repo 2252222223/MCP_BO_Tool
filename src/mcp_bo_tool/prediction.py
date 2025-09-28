@@ -277,7 +277,7 @@ class PredictionEngine:
             results = {
                 'model_id': model_id,
                 'task_type': model_info['task_type'] if model_info else 'unknown',
-                'target_name': model_info['target_name'] if model_info else 'unknown',
+                'target_name': model_info.get('target_names', ['unknown'])[0] if model_info and model_info.get('target_names') else 'unknown',
                 'predictions': predictions_original_scale.tolist()[:10],
                 'confidence_scores': confidence_scores[:10],
                 'num_predictions': len(predictions_original_scale),
@@ -381,11 +381,13 @@ class PredictionEngine:
         df_original = None
         X = None
         confidence_scores = None
+        confidence_intervals = None
         formatted_predictions = None
         formatted_raw_predictions = None
         display_predictions = None
         prediction_processed = None
         prediction_original = None
+        prediction_std = None
         label_mapping = None
         is_batch = False
         
@@ -671,16 +673,16 @@ class PredictionEngine:
             'model_id': model_id,
             'task_type': model_info['task_type'] if model_info else 'unknown',
             'is_batch': is_batch,
-            'target_name': model_info['target_name'] if model_info else 'unknown',
+            'target_name': model_info.get('target_names', ['unknown'])[0] if model_info and model_info.get('target_names') else 'unknown',
             #'predictions': display_predictions,  # Use display predictions (with labels for classification)
-            'predictions': formatted_raw_predictions,  # Keep raw numeric predictions for label mapping in reports
+            'predictions': display_predictions,  # Keep raw numeric predictions for label mapping in reports
             'confidence_intervals': confidence_intervals,
             'prediction_metadata': {
-                #'prediction_timestamp': datetime.now().isoformat(),
+                'prediction_timestamp': datetime.now().isoformat(),
                 'feature_names': expected_features if expected_features else [],
                 'feature_values': X.tolist() if X is not None else [],
                 'num_samples': X.shape[0] if X is not None else 0,
-                #'prediction_time_seconds': (datetime.now() - start_time).total_seconds(),
+                'prediction_time_seconds': (datetime.now() - start_time).total_seconds(),
             }
         }
 

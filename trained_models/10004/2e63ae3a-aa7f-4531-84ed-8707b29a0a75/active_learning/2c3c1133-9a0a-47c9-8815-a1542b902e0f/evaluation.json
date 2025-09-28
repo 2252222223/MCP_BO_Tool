@@ -1,0 +1,322 @@
+{
+  "evaluation_id": "2c3c1133-9a0a-47c9-8815-a1542b902e0f",
+  "model_id": "2e63ae3a-aa7f-4531-84ed-8707b29a0a75",
+  "acquisition_function": "EI",
+  "optimization_direction": "max",
+  "evaluation_metadata": {
+    "total_candidates": 100,
+    "selected_candidates": 10,
+    "feature_dimensions": 5,
+    "target_dimensions": 1,
+    "evaluation_time_seconds": 15.632423,
+    "timestamp": "2025-09-28T19:35:20.070601"
+  },
+  "ranked_candidates": [
+    {
+      "rank": 1,
+      "candidate_index": 48,
+      "acquisition_score": 0.20533762197850455,
+      "features": {
+        "Na content": 3.49,
+        "M1 content": 0.49,
+        "M2 content": 0.0,
+        "Si content": 2.0,
+        "sgNumber": 15.0
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.507641756987607
+        },
+        "original": {
+          "target_0": -2.1902343085460285
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.23163838228804715
+      }
+    },
+    {
+      "rank": 2,
+      "candidate_index": 47,
+      "acquisition_score": 0.20265089050904364,
+      "features": {
+        "Na content": 3.48,
+        "M1 content": 0.48,
+        "M2 content": 0.0,
+        "Si content": 2.0,
+        "sgNumber": 15.0
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.5090080955245464
+        },
+        "original": {
+          "target_0": -2.189117867090718
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.21885915015366672
+      }
+    },
+    {
+      "rank": 3,
+      "candidate_index": 49,
+      "acquisition_score": 0.1973119027290286,
+      "features": {
+        "Na content": 3.5,
+        "M1 content": 0.5,
+        "M2 content": 0.0,
+        "Si content": 2.0,
+        "sgNumber": 15.0
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.493484291454412
+        },
+        "original": {
+          "target_0": -2.2018024382562507
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.24056423207517125
+      }
+    },
+    {
+      "rank": 4,
+      "candidate_index": 46,
+      "acquisition_score": 0.18911150651930533,
+      "features": {
+        "Na content": 3.4699999999999998,
+        "M1 content": 0.47,
+        "M2 content": 0.0,
+        "Si content": 2.0,
+        "sgNumber": 15.0
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.4976638014191144
+        },
+        "original": {
+          "target_0": -2.198387341586336
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.2029698817716019
+      }
+    },
+    {
+      "rank": 5,
+      "candidate_index": 50,
+      "acquisition_score": 0.17932289028815931,
+      "features": {
+        "Na content": 3.51,
+        "M1 content": 0.51,
+        "M2 content": 0.0,
+        "Si content": 2.0,
+        "sgNumber": 15.0
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.46676958794694
+        },
+        "original": {
+          "target_0": -2.223631144433917
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.24501649635727943
+      }
+    },
+    {
+      "rank": 6,
+      "candidate_index": 45,
+      "acquisition_score": 0.16523680045971043,
+      "features": {
+        "Na content": 3.46,
+        "M1 content": 0.46,
+        "M2 content": 0.0,
+        "Si content": 2.0,
+        "sgNumber": 15.0
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.4740152220003175
+        },
+        "original": {
+          "target_0": -2.217710703775542
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.18481249434848812
+      }
+    },
+    {
+      "rank": 7,
+      "candidate_index": 51,
+      "acquisition_score": 0.15277495740666355,
+      "features": {
+        "Na content": 3.52,
+        "M1 content": 0.52,
+        "M2 content": 0.0,
+        "Si content": 2.0,
+        "sgNumber": 15.0
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.428024446144135
+        },
+        "original": {
+          "target_0": -2.2552899766567376
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.24452599279220963
+      }
+    },
+    {
+      "rank": 8,
+      "candidate_index": 44,
+      "acquisition_score": 0.13240344789070263,
+      "features": {
+        "Na content": 3.45,
+        "M1 content": 0.45,
+        "M2 content": 0.0,
+        "Si content": 2.0,
+        "sgNumber": 15.0
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.438794954959017
+        },
+        "original": {
+          "target_0": -2.246489344741123
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.16530645314165301
+      }
+    },
+    {
+      "rank": 9,
+      "candidate_index": 52,
+      "acquisition_score": 0.11986433675411433,
+      "features": {
+        "Na content": 3.5300000000000002,
+        "M1 content": 0.53,
+        "M2 content": 0.0,
+        "Si content": 2.0,
+        "sgNumber": 15.0
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.3780385215855306
+        },
+        "original": {
+          "target_0": -2.2961337037789042
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.23880770602132084
+      }
+    },
+    {
+      "rank": 10,
+      "candidate_index": 43,
+      "acquisition_score": 0.09336388422968994,
+      "features": {
+        "Na content": 3.44,
+        "M1 content": 0.44,
+        "M2 content": 0.0,
+        "Si content": 2.0,
+        "sgNumber": 15.0
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.3930505311838028
+        },
+        "original": {
+          "target_0": -2.2838673222124632
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.14543235540483004
+      }
+    }
+  ],
+  "llm_ranked_candidates": [
+    {
+      "sample_index": "49",
+      "Na content": 3.5,
+      "M1 content": 0.5,
+      "M2 content": 0.0,
+      "Si content": 2.0,
+      "sgNumber": 15.0,
+      "llm_rank": 1,
+      "llm_reasoning": "This candidate has the highest Na and M1 content combination among the candidates, which aligns with the training data pattern where higher Na and M1 content correlates with better performance."
+    },
+    {
+      "sample_index": "50",
+      "Na content": 3.51,
+      "M1 content": 0.51,
+      "M2 content": 0.0,
+      "Si content": 2.0,
+      "sgNumber": 15.0,
+      "llm_rank": 2,
+      "llm_reasoning": "This candidate has slightly higher Na and M1 content compared to others, and its composition closely matches the high-performing materials in the training data."
+    },
+    {
+      "sample_index": "48",
+      "Na content": 3.49,
+      "M1 content": 0.49,
+      "M2 content": 0.0,
+      "Si content": 2.0,
+      "sgNumber": 15.0,
+      "llm_rank": 3,
+      "llm_reasoning": "This candidate has a balanced Na and M1 content, which is consistent with the observed trend in the training data for materials with relatively better performance."
+    },
+    {
+      "sample_index": "51",
+      "Na content": 3.52,
+      "M1 content": 0.52,
+      "M2 content": 0.0,
+      "Si content": 2.0,
+      "sgNumber": 15.0,
+      "llm_rank": 4,
+      "llm_reasoning": "This candidate has a slightly higher M1 content, which could potentially improve performance based on the training data trends."
+    },
+    {
+      "sample_index": "47",
+      "Na content": 3.48,
+      "M1 content": 0.48,
+      "M2 content": 0.0,
+      "Si content": 2.0,
+      "sgNumber": 15.0,
+      "llm_rank": 5,
+      "llm_reasoning": "This candidate has a composition that is close to the high-performing materials in the training data, with a good balance of Na and M1 content."
+    }
+  ],
+  "selection_strategy": "knowledge_enhanced_reasoning",
+  "acquisition_function_parameters": {
+    "function_name": "EI",
+    "beta": null,
+    "reference_point": null,
+    "optimization_direction": "max"
+  },
+  "model_information": {
+    "model_type": "GP",
+    "target_dimension": 1,
+    "feature_names": [
+      "Na content",
+      "M1 content",
+      "M2 content",
+      "Si content",
+      "sgNumber"
+    ],
+    "training_samples": 25
+  },
+  "llm_reasoning_results": {
+    "selected_count": 5,
+    "llm_reasoning": "",
+    "prompt_used": ""
+  }
+}

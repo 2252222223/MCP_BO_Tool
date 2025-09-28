@@ -1053,24 +1053,36 @@ class GPWrapper:
         # 使用保存的训练数据或创建虚拟数据
         if training_data and 'train_inputs' in training_data and 'train_targets' in training_data:
             # 使用真实的训练数据
-            # 处理train_inputs：检查是否为多输出格式
-            train_inputs_raw = training_data['train_inputs'][0]
-            if isinstance(train_inputs_raw, list):
-                # 多输出模型：[[tensor], [tensor]] -> 取第一个tensor
-                train_X = train_inputs_raw[0].to(**self.tkwargs)
+            # 处理train_inputs：检查保存的格式
+            train_inputs_raw = training_data['train_inputs']
+            if isinstance(train_inputs_raw, list) and len(train_inputs_raw) > 0:
+                if isinstance(train_inputs_raw[0], list):
+                    # 格式：[[(tensor, tensor, ...), (tensor, tensor, ...)]]
+                    # 或者：[[tensor, tensor, tensor, ...]]（每个tensor是一个样本）
+                    first_elem = train_inputs_raw[0]
+                    if isinstance(first_elem[0], tuple):
+                        # BoTorch格式：[(tensor,), (tensor,), ...] -> 取第一个元素并堆叠
+                        train_X = torch.stack([elem[0] for elem in first_elem]).to(**self.tkwargs)
+                    else:
+                        # 简单列表格式：[tensor, tensor, ...] -> 直接堆叠
+                        train_X = torch.stack(first_elem).to(**self.tkwargs)
+                else:
+                    # 格式：[tensor] -> 直接使用
+                    train_X = train_inputs_raw[0].to(**self.tkwargs)
             else:
-                # 单输出模型：[tensor] -> 直接使用tensor
-                train_X = train_inputs_raw.to(**self.tkwargs)
-            
-            # 处理train_targets：检查是否为多输出格式
+                raise ValueError("Invalid train_inputs format")
+
+            # 处理train_targets：确保是2D格式
             train_targets_raw = training_data['train_targets']
             if isinstance(train_targets_raw, list):
                 # 多输出模型：[tensor, tensor] -> 堆叠成一个tensor
-                train_y = torch.stack(train_targets_raw).T.to(**self.tkwargs)  # 转置以匹配期望格式
+                train_y = torch.stack(train_targets_raw).T.to(**self.tkwargs)
             else:
-                # 单输出模型：tensor -> 直接使用
+                # 单输出模型：确保是2D
                 train_y = train_targets_raw.to(**self.tkwargs)
-            
+                if train_y.ndim == 1:
+                    train_y = train_y.unsqueeze(-1)  # 转换为 [N, 1] 格式
+
             logger.info("Using saved training data for model reconstruction")
         else:
             # 回退到虚拟数据（不推荐，但为了兼容性）

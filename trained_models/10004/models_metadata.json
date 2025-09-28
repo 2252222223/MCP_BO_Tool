@@ -1,0 +1,104 @@
+{
+  "models": {
+    "16256f53-d68a-43f1-8a07-f7fc8cf733dc": {
+      "model_id": "16256f53-d68a-43f1-8a07-f7fc8cf733dc",
+      "model_name": "gp_model_16256f53-d68a-43f1-8a07-f7fc8cf733dc",
+      "model_path": "trained_models/10004/16256f53-d68a-43f1-8a07-f7fc8cf733dc/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.002883119662931648,
+        "MAE": 0.0303905878430286,
+        "R2": 0.9971168803370684,
+        "RMSE": 0.053694689336391994
+      },
+      "feature_names": [
+        "Na content",
+        "M1 content",
+        "M2 content",
+        "Si content",
+        "sgNumber"
+      ],
+      "hyperparameters": {
+        "lengthscales": [
+          [
+            0.3024652409944875,
+            1.058023467427161,
+            5.631767237620171,
+            2.4277914595621053,
+            0.4605708831443137
+          ]
+        ],
+        "kernel_type": "RBFKernel",
+        "noise_variance": 0.014167071417623623,
+        "mean_constant": -0.3150916355590013,
+        "mean_type": "ConstantMean",
+        "outcome_means": [
+          [
+            3.4638958368304885e-16
+          ]
+        ],
+        "outcome_stdvs": [
+          [
+            1.0206207261596574
+          ]
+        ],
+        "target_dimension": 1,
+        "outcome_transform": true,
+        "n_parameters": 9
+      },
+      "registered_at": "2025-09-28T18:57:14.582548",
+      "file_exists": true
+    },
+    "2e63ae3a-aa7f-4531-84ed-8707b29a0a75": {
+      "model_id": "2e63ae3a-aa7f-4531-84ed-8707b29a0a75",
+      "model_name": "gp_model_2e63ae3a-aa7f-4531-84ed-8707b29a0a75",
+      "model_path": "trained_models/10004/2e63ae3a-aa7f-4531-84ed-8707b29a0a75/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.002883119662931648,
+        "MAE": 0.0303905878430286,
+        "R2": 0.9971168803370684,
+        "RMSE": 0.053694689336391994
+      },
+      "feature_names": [
+        "Na content",
+        "M1 content",
+        "M2 content",
+        "Si content",
+        "sgNumber"
+      ],
+      "hyperparameters": {
+        "lengthscales": [
+          [
+            0.3024652409944875,
+            1.058023467427161,
+            5.631767237620171,
+            2.4277914595621053,
+            0.4605708831443137
+          ]
+        ],
+        "kernel_type": "RBFKernel",
+        "noise_variance": 0.014167071417623623,
+        "mean_constant": -0.3150916355590013,
+        "mean_type": "ConstantMean",
+        "outcome_means": [
+          [
+            3.4638958368304885e-16
+          ]
+        ],
+        "outcome_stdvs": [
+          [
+            1.0206207261596574
+          ]
+        ],
+        "target_dimension": 1,
+        "outcome_transform": true,
+        "n_parameters": 9
+      },
+      "registered_at": "2025-09-28T19:22:56.065387",
+      "file_exists": true
+    }
+  },
+  "created_at": "2025-09-28T18:57:13.159363",
+  "last_updated": "2025-09-28T19:22:56.065398"
+}

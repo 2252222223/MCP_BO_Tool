@@ -1,0 +1,59 @@
+{
+  "is_fitted": true,
+  "target_is_fitted": true,
+  "config": {
+    "numerical_features": [
+      "Na content",
+      "M1 content",
+      "M2 content",
+      "Si content",
+      "sgNumber"
+    ],
+    "categorical_features": [],
+    "scaling_method": "standard",
+    "impute_missing": true,
+    "use_one_hot": false,
+    "target_task_type": "regression",
+    "target_scaling_method": "standard",
+    "target_names": [
+      "target_0"
+    ],
+    "target_shape": [
+      25,
+      1
+    ]
+  },
+  "feature_names_in": [
+    "Na content",
+    "M1 content",
+    "M2 content",
+    "Si content",
+    "sgNumber"
+  ],
+  "feature_names_out": [
+    "Na content",
+    "M1 content",
+    "M2 content",
+    "Si content",
+    "sgNumber"
+  ],
+  "target_names": [
+    "target_0"
+  ],
+  "input_feature_count": 5,
+  "output_feature_count": 5,
+  "preprocessing_steps": [
+    {
+      "transformer_name": "numerical",
+      "columns": [
+        "Na content",
+        "M1 content",
+        "M2 content",
+        "Si content",
+        "sgNumber"
+      ],
+      "column_count": 5,
+      "scaling_method": "standard"
+    }
+  ]
+}
