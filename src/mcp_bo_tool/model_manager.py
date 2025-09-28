@@ -233,6 +233,8 @@ class ModelManager:
                 print("*"*100)
                 print("model_dir",model_dir)
                 print("*"*100)
+                import time
+                time.sleep(10)
                 # Check for different model file formats
                 model_path = None
                 model_format = None
