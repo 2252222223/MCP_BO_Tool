@@ -139,7 +139,7 @@ class ModelManager:
             # Create model-specific directory
             model_dir = self.models_dir / model_id
             model_dir.mkdir(exist_ok=True)
-            
+
             # Define paths for different files
 
             metadata_path = model_dir / "metadata.json"
@@ -230,7 +230,9 @@ class ModelManager:
             if model_id not in self.metadata["models"]:
                 # Try direct file loading as fallback - check multiple formats
                 model_dir = self.models_dir / model_id
-                
+                print("*"*100)
+                print("model_dir",model_dir)
+                print("*"*100)
                 # Check for different model file formats
                 model_path = None
                 model_format = None
