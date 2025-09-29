@@ -437,8 +437,11 @@ class ActiveLearningEngine:
         logger.info(f"计算获取函数分数: {acquisition_function}")
         
 
-        # 转换为Tensor
-        candidate_tensor = torch.tensor(candidate_data, **TKWARGS)
+        # 确定设备：与底层 BoTorch 模型保持一致
+        model_device = next(model.model.parameters()).device if hasattr(model, 'model') and len(list(model.model.parameters())) > 0 else torch.device("cuda" if torch.cuda.is_available() else "cpu")
+
+        # 转换为Tensor并迁移到模型设备
+        candidate_tensor = torch.tensor(candidate_data, **TKWARGS).to(model_device)
         
         # 获取目标维度
         target_dimension = model_info.get("target_dimension", 1)
@@ -451,6 +454,11 @@ class ActiveLearningEngine:
         if model_id and acquisition_function in ["EI", "PI", "qEHVI", "qNEHVI", "qLogEHVI", "qLogNEHVI"]:
             try:
                 X_baseline, train_labels = self._get_training_data(model_id, model_info)
+                # 迁移到模型设备
+                if X_baseline is not None:
+                    X_baseline = X_baseline.to(model_device)
+                if train_labels is not None:
+                    train_labels = train_labels.to(model_device)
                 logger.info(f"成功获取训练数据 - X_baseline: {X_baseline.shape}, train_predictions: {train_labels.shape}")
             except Exception as e:
                 logger.warning(f"获取训练数据失败: {e}")
@@ -473,7 +481,7 @@ class ActiveLearningEngine:
                 logger.info(f"使用find_reference_point计算参考点: {calculated_reference_point}")
             else:
                 logger.warning("无法获取训练数据来计算参考点，使用默认值")
-                calculated_reference_point = torch.zeros(target_dimension, **TKWARGS).tolist()
+                calculated_reference_point = torch.zeros(target_dimension, **TKWARGS).to(model_device).tolist()
         
         # 创建获取函数
         acq_function = self._create_acquisition_function(
@@ -516,14 +524,16 @@ class ActiveLearningEngine:
         """创建获取函数（优化方向已在best_observed_value和reference_point中处理）"""
         
         logger.info(f"创建获取函数: {acquisition_function}")
+        # 统一设备：与模型相同
+        model_device = next(model.parameters()).device if len(list(model.parameters())) > 0 else torch.device("cuda" if torch.cuda.is_available() else "cpu")
         # 所有获取函数都按最大化方式工作，因为优化方向已经在前面处理了
         if acquisition_function == "EI":
             if best_observed_value is None:
                 raise ValueError("EI获取函数需要best_observed_value")
             if optimization_direction == "min":
-                return ExpectedImprovement(model=model, best_f=best_observed_value, maximize=False)
+                return ExpectedImprovement(model=model, best_f=best_observed_value.to(model_device), maximize=False)
             else:
-                return ExpectedImprovement(model=model, best_f=best_observed_value, maximize=True)
+                return ExpectedImprovement(model=model, best_f=best_observed_value.to(model_device), maximize=True)
         
         elif acquisition_function == "UCB":
             if optimization_direction == "min":
@@ -536,15 +546,15 @@ class ActiveLearningEngine:
                 raise ValueError("PI获取函数需要best_observed_value")
             
             if optimization_direction == "min":
-                return ProbabilityOfImprovement(model=model, best_f=best_observed_value, maximize=False)
+                return ProbabilityOfImprovement(model=model, best_f=best_observed_value.to(model_device), maximize=False)
             else:
-                return ProbabilityOfImprovement(model=model, best_f=best_observed_value, maximize=True)
+                return ProbabilityOfImprovement(model=model, best_f=best_observed_value.to(model_device), maximize=True)
         
         elif acquisition_function == "qEHVI":
             if train_labels is None or reference_point is None:
                 raise ValueError("qEHVI获取函数需要train_labels和reference_point")
             
-            ref_point_tensor = torch.tensor(reference_point, **TKWARGS)
+            ref_point_tensor = torch.tensor(reference_point, **TKWARGS).to(model_device)
             # 多目标优化只支持最大化，不需要调整训练标签
             partitioning = FastNondominatedPartitioning(ref_point=ref_point_tensor, Y=train_labels)
             return qExpectedHypervolumeImprovement(
@@ -556,7 +566,7 @@ class ActiveLearningEngine:
             if train_labels is None or reference_point is None:
                 raise ValueError("qLogEHVI获取函数需要train_labels和reference_point")
             
-            ref_point_tensor = torch.tensor(reference_point, **TKWARGS)
+            ref_point_tensor = torch.tensor(reference_point, **TKWARGS).to(model_device)
             partitioning = FastNondominatedPartitioning(ref_point=ref_point_tensor, Y=train_labels)
 
             return qLogExpectedHypervolumeImprovement(
@@ -568,7 +578,7 @@ class ActiveLearningEngine:
             if reference_point is None:
                 raise ValueError("qNEHVI获取函数需要reference_point")
             
-            ref_point_tensor = torch.tensor(reference_point, **TKWARGS)
+            ref_point_tensor = torch.tensor(reference_point, **TKWARGS).to(model_device)
             baseline_X = X_baseline
             qnehvi_sampler = SobolQMCNormalSampler(sample_shape=torch.Size([50]))
             
@@ -583,7 +593,7 @@ class ActiveLearningEngine:
             if reference_point is None:
                 raise ValueError("qLogNEHVI获取函数需要reference_point")
             
-            ref_point_tensor = torch.tensor(reference_point, **TKWARGS)
+            ref_point_tensor = torch.tensor(reference_point, **TKWARGS).to(model_device)
             baseline_X = X_baseline
             qnehvi_sampler = SobolQMCNormalSampler(sample_shape=torch.Size([50]))
 

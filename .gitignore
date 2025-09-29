@@ -6,6 +6,7 @@ venv/
 env/
 .venv/
 .virtualenv/
+trained_models/
 
 # Node.js
 node_modules/
