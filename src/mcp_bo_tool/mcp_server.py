@@ -446,7 +446,7 @@ async def active_learning_evaluation(
         enable_random_selection: Whether to enable random selection (default: auto-enable when candidates > 100)
         save_results: Whether to save the results  
         output_dir: Custom output directory
-        knowledge_enhanced_reasoning: Whether to enable knowledge-enhanced reasoning using LLM (default: False)
+        knowledge_enhanced_reasoning: Whether to enable knowledge-enhanced reasoning using LLM (default: False)，if there is no background description, it is not necessary to enable.
         background_description: Background description for the domain/problem context (required when knowledge_enhanced_reasoning=True)
         
     Returns:

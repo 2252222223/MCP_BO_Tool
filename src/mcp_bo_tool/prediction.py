@@ -291,14 +291,18 @@ class PredictionEngine:
             if generate_report:
                 try:
                     # Generate both HTML and markdown reports
-                    html_report_path = self._generate_prediction_report(results, df_original, prediction_folder, model_info)
+                    html_report_path = self._generate_prediction_report(predict_metadata, df_original, prediction_folder, model_info)
                     # Calculate relative path for HTML report
                     try:
                         html_relative_path = get_static_url(html_report_path)
                         results['predicttion_report_summary_html_path'] = f"result only show the first 10 predictions, You can find the html prediction report summary in {html_relative_path}"
-                    except ValueError:
-                        # Fallback if relative path calculation fails
-                        results['predicttion_report_summary_html_path'] = f"You can find the html prediction report summary in {BASE_URL}/static/{Path(html_report_path).relative_to(DOWNLOAD_URL).as_posix()}"
+                    except Exception:
+                        # Robust fallback: if path is outside DOWNLOAD_URL or empty, just return file path
+                        try:
+                            relative = Path(html_report_path).relative_to(DOWNLOAD_URL)
+                            results['predicttion_report_summary_html_path'] = f"You can find the html prediction report summary in {BASE_URL}/static/{relative.as_posix()}"
+                        except Exception:
+                            results['predicttion_report_summary_html_path'] = f"HTML report generated at {html_report_path}"
                     
                     # Generate markdown experiment report and create archive (only if prediction_folder exists)
                     if prediction_folder:
@@ -700,9 +704,13 @@ class PredictionEngine:
                     html_relative_path = get_static_url(html_report_path)
 
                     results['predicttion_report_summary_html_path'] = f"You can find the html prediction report summary in {html_relative_path}"
-                except ValueError:
-                    # Fallback if relative path calculation fails
-                    results['predicttion_report_summary_html_path'] = f"You can find the html prediction report summary in {BASE_URL}/static/{Path(html_report_path).name}"
+                except Exception:
+                    # Robust fallback: if path is outside DOWNLOAD_URL or empty, just return file path
+                    try:
+                        relative = Path(html_report_path).relative_to(DOWNLOAD_URL)
+                        results['predicttion_report_summary_html_path'] = f"You can find the html prediction report summary in {BASE_URL}/static/{relative.as_posix()}"
+                    except Exception:
+                        results['predicttion_report_summary_html_path'] = f"HTML report generated at {html_report_path}"
                 
                 # Generate markdown experiment report (only if prediction_folder exists)
                 if prediction_folder:
@@ -914,7 +922,7 @@ class PredictionEngine:
             
         try:
             # Create prediction folder under the model's directory
-            model_folder = Path("trained_models") / model_id
+            model_folder = self.model_manager.models_dir / model_id
             if not model_folder.exists():
                 logger.error(f"Model folder not found: {model_folder}")
                 return None
@@ -1271,6 +1279,7 @@ class PredictionEngine:
     def _generate_prediction_report(self, results: Dict[str, Any], input_data: pd.DataFrame, prediction_folder: Optional[Path] = None,model_info:Dict[str,Any]=None) -> str:
         """Generate detailed prediction report in both HTML and Markdown formats using specialized generators."""
         try:
+            print("开始生成预测报告")
             html_report_path = ""
             md_report_path = ""
             

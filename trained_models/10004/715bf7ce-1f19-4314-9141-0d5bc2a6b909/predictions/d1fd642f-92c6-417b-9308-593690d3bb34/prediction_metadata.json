@@ -1,0 +1,78 @@
+{
+  "model_id": "715bf7ce-1f19-4314-9141-0d5bc2a6b909",
+  "task_type": "regression",
+  "is_batch": false,
+  "predictions": 82.31096515263616,
+  "raw_predictions": 82.31096515263616,
+  "confidence_scores": null,
+  "confidence_intervals": {
+    "lower_bound": [
+      81.63061525670125
+    ],
+    "upper_bound": [
+      82.99131504857107
+    ],
+    "std_processed": [
+      [
+        0.07360642020575182
+      ]
+    ]
+  },
+  "label_mapping": null,
+  "error_occurred": false,
+  "error_message": null,
+  "prediction_id": "d1fd642f-92c6-417b-9308-593690d3bb34",
+  "prediction_metadata": {
+    "prediction_timestamp": "2025-09-29T14:52:12.049632",
+    "feature_names": [
+      "layer_thickness",
+      "hatch_distance",
+      "laser_power",
+      "laser_velocity"
+    ],
+    "feature_values": [
+      [
+        -1.0613647397966932,
+        1.2910782430957515,
+        -0.8014706431256595,
+        -0.09998067387926952
+      ]
+    ],
+    "num_samples": 1,
+    "prediction_time_seconds": 0.341415,
+    "tool_input_details": {
+      "model_id": "715bf7ce-1f19-4314-9141-0d5bc2a6b909",
+      "feature_values": [
+        30.0,
+        75.0,
+        105.0,
+        1600.0
+      ],
+      "feature_names": null,
+      "include_confidence": true,
+      "save_intermediate_files": true,
+      "generate_report": true,
+      "output_path": null
+    }
+  },
+  "saved_files": {},
+  "folder_structure": {
+    "01_original_data.csv": "Original input data as provided",
+    "02_processed_features.csv": "Features after preprocessing/normalization",
+    "03_predictions_processed_scale.csv": "Predictions in processed/normalized scale",
+    "04_predictions_original_scale.csv": "Predictions transformed back to original scale",
+    "05_confidence_scores.csv": "Confidence/uncertainty scores for each prediction",
+    "06_combined_results.csv": "All data combined: features + predictions + confidence",
+    "prediction_summary.json": "Complete prediction results and metadata",
+    "prediction_report.html": "Detailed HTML report"
+  },
+  "archive_info": {
+    "archive_path": "trained_models/10004/archives/prediction_d1fd642f-92c6-417b-9308-593690d3bb34_20250929_145212.zip",
+    "archive_filename": "prediction_d1fd642f-92c6-417b-9308-593690d3bb34_20250929_145212.zip",
+    "archive_size_bytes": 2924,
+    "archive_size_mb": 0.0,
+    "created_at": "2025-09-29T14:52:12.052598",
+    "download_url": "/download/file/10004/archives/prediction_d1fd642f-92c6-417b-9308-593690d3bb34_20250929_145212.zip",
+    "relative_path": "10004/archives/prediction_d1fd642f-92c6-417b-9308-593690d3bb34_20250929_145212.zip"
+  }
+}

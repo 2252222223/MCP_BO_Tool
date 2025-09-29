@@ -1,0 +1,306 @@
+{
+  "evaluation_id": "f244c3be-0f8b-45ae-863a-68578a419382",
+  "model_id": "715bf7ce-1f19-4314-9141-0d5bc2a6b909",
+  "acquisition_function": "EI",
+  "optimization_direction": "max",
+  "evaluation_metadata": {
+    "total_candidates": 2703,
+    "selected_candidates": 10,
+    "feature_dimensions": 4,
+    "target_dimensions": 1,
+    "evaluation_time_seconds": 11.795921,
+    "timestamp": "2025-09-29T14:59:09.803122"
+  },
+  "ranked_candidates": [
+    {
+      "rank": 1,
+      "candidate_index": 2086,
+      "acquisition_score": 3.525933070240217e-05,
+      "features": {
+        "layer_thickness": 25.0,
+        "hatch_distance": 40.0,
+        "laser_power": 165.0,
+        "laser_velocity": 1400.0
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.2751020372576356
+        },
+        "original": {
+          "target_0": 98.43917881698847
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.07777438599433666
+      }
+    },
+    {
+      "rank": 2,
+      "candidate_index": 314,
+      "acquisition_score": 1.0755415443409601e-05,
+      "features": {
+        "layer_thickness": 20.0,
+        "hatch_distance": 70.0,
+        "laser_power": 140.0,
+        "laser_velocity": 1400.0
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.2142393986762092
+        },
+        "original": {
+          "target_0": 98.15789975390233
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.08773818493931247
+      }
+    },
+    {
+      "rank": 3,
+      "candidate_index": 1108,
+      "acquisition_score": 4.527413987928306e-06,
+      "features": {
+        "layer_thickness": 75.0,
+        "hatch_distance": 30.0,
+        "laser_power": 80.0,
+        "laser_velocity": 1000.0
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.0712475635972618
+        },
+        "original": {
+          "target_0": 97.49705739909439
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.12008624778150546
+      }
+    },
+    {
+      "rank": 4,
+      "candidate_index": 1745,
+      "acquisition_score": 4.881646814910172e-07,
+      "features": {
+        "layer_thickness": 40.0,
+        "hatch_distance": 65.0,
+        "laser_power": 145.0,
+        "laser_velocity": 800.0
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 1.090079546678808
+        },
+        "original": {
+          "target_0": 97.5840901449742
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.10140221792875931
+      }
+    },
+    {
+      "rank": 5,
+      "candidate_index": 2073,
+      "acquisition_score": 1.3609129369565419e-07,
+      "features": {
+        "layer_thickness": 35.0,
+        "hatch_distance": 60.0,
+        "laser_power": 125.0,
+        "laser_velocity": 800.0
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 0.9736513253907844
+        },
+        "original": {
+          "target_0": 97.04601256956859
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.12068145585697769
+      }
+    },
+    {
+      "rank": 6,
+      "candidate_index": 2643,
+      "acquisition_score": 1.5817067142163917e-13,
+      "features": {
+        "layer_thickness": 55.0,
+        "hatch_distance": 75.0,
+        "laser_power": 140.0,
+        "laser_velocity": 800.0
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 0.6907109763922494
+        },
+        "original": {
+          "target_0": 95.73839268764219
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.1211358372985379
+      }
+    },
+    {
+      "rank": 7,
+      "candidate_index": 2227,
+      "acquisition_score": 1.3127925194341068e-14,
+      "features": {
+        "layer_thickness": 80.0,
+        "hatch_distance": 30.0,
+        "laser_power": 95.0,
+        "laser_velocity": 800.0
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 0.42577573281705067
+        },
+        "original": {
+          "target_0": 94.51398410417876
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.1520101684804867
+      }
+    },
+    {
+      "rank": 8,
+      "candidate_index": 2255,
+      "acquisition_score": 3.0691854735792068e-15,
+      "features": {
+        "layer_thickness": 30.0,
+        "hatch_distance": 30.0,
+        "laser_power": 170.0,
+        "laser_velocity": 2300.0
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 0.8014953232529131
+        },
+        "original": {
+          "target_0": 96.2503868767848
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.0972166515029364
+      }
+    },
+    {
+      "rank": 9,
+      "candidate_index": 913,
+      "acquisition_score": 4.070658272204126e-17,
+      "features": {
+        "layer_thickness": 80.0,
+        "hatch_distance": 75.0,
+        "laser_power": 180.0,
+        "laser_velocity": 1200.0
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 0.7428591593034617
+        },
+        "original": {
+          "target_0": 95.9793975532345
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.09778706728509967
+      }
+    },
+    {
+      "rank": 10,
+      "candidate_index": 2081,
+      "acquisition_score": 4.940923154654694e-22,
+      "features": {
+        "layer_thickness": 80.0,
+        "hatch_distance": 80.0,
+        "laser_power": 165.0,
+        "laser_velocity": 1300.0
+      },
+      "predictions": {
+        "processed": {
+          "target_0": 0.2871586106388129
+        },
+        "original": {
+          "target_0": 93.87335965603184
+        }
+      },
+      "uncertainties": {
+        "target_0_std": 0.13336594259682338
+      }
+    }
+  ],
+  "llm_ranked_candidates": [
+    {
+      "sample_index": "2086",
+      "layer_thickness": 25.0,
+      "hatch_distance": 40.0,
+      "laser_power": 165.0,
+      "laser_velocity": 1400.0,
+      "llm_rank": 1,
+      "llm_reasoning": "This candidate has a combination of low layer thickness and high laser power, which aligns with the training data patterns for achieving high relative density. Additionally, the hatch distance and laser velocity are within optimal ranges observed in high-performing samples."
+    },
+    {
+      "sample_index": "2255",
+      "layer_thickness": 30.0,
+      "hatch_distance": 30.0,
+      "laser_power": 170.0,
+      "laser_velocity": 2300.0,
+      "llm_rank": 2,
+      "llm_reasoning": "The combination of low layer thickness, high laser power, and high laser velocity matches the characteristics of high relative density samples in the training data. This formulation is likely to perform well based on domain knowledge."
+    },
+    {
+      "sample_index": "2081",
+      "layer_thickness": 80.0,
+      "hatch_distance": 80.0,
+      "laser_power": 165.0,
+      "laser_velocity": 1300.0,
+      "llm_rank": 3,
+      "llm_reasoning": "This candidate has a balanced combination of layer thickness, hatch distance, and laser power, which are similar to high-performing samples in the training data. The laser velocity is also within the range of optimal values."
+    },
+    {
+      "sample_index": "913",
+      "layer_thickness": 80.0,
+      "hatch_distance": 75.0,
+      "laser_power": 180.0,
+      "laser_velocity": 1200.0,
+      "llm_rank": 4,
+      "llm_reasoning": "The high laser power and moderate layer thickness align with the training data patterns for achieving high relative density. The hatch distance and laser velocity also fall within favorable ranges."
+    },
+    {
+      "sample_index": "2073",
+      "layer_thickness": 35.0,
+      "hatch_distance": 60.0,
+      "laser_power": 125.0,
+      "laser_velocity": 800.0,
+      "llm_rank": 5,
+      "llm_reasoning": "This candidate has moderate layer thickness and hatch distance, combined with high laser power and low laser velocity, which are characteristics observed in high-performing samples in the training data."
+    }
+  ],
+  "selection_strategy": "knowledge_enhanced_reasoning",
+  "acquisition_function_parameters": {
+    "function_name": "EI",
+    "beta": null,
+    "reference_point": null,
+    "optimization_direction": "max"
+  },
+  "model_information": {
+    "model_type": "GP",
+    "target_dimension": 1,
+    "feature_names": [
+      "layer_thickness",
+      "hatch_distance",
+      "laser_power",
+      "laser_velocity"
+    ],
+    "training_samples": 2703
+  },
+  "llm_reasoning_results": {
+    "selected_count": 5,
+    "llm_reasoning": "",
+    "prompt_used": ""
+  }
+}

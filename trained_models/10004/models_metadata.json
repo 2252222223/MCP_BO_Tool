@@ -97,8 +97,104 @@
       },
       "registered_at": "2025-09-28T19:22:56.065387",
       "file_exists": true
+    },
+    "9472051b-ee22-4dbb-b4a5-20a0dc5e5104": {
+      "model_id": "9472051b-ee22-4dbb-b4a5-20a0dc5e5104",
+      "model_name": "gp_model_9472051b-ee22-4dbb-b4a5-20a0dc5e5104",
+      "model_path": "trained_models/10004/9472051b-ee22-4dbb-b4a5-20a0dc5e5104/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.002883119662931648,
+        "MAE": 0.0303905878430286,
+        "R2": 0.9971168803370684,
+        "RMSE": 0.053694689336391994
+      },
+      "feature_names": [
+        "Na content",
+        "M1 content",
+        "M2 content",
+        "Si content",
+        "sgNumber"
+      ],
+      "hyperparameters": {
+        "lengthscales": [
+          [
+            0.3024652409944875,
+            1.058023467427161,
+            5.631767237620171,
+            2.4277914595621053,
+            0.4605708831443137
+          ]
+        ],
+        "kernel_type": "RBFKernel",
+        "noise_variance": 0.014167071417623623,
+        "mean_constant": -0.3150916355590013,
+        "mean_type": "ConstantMean",
+        "outcome_means": [
+          [
+            3.4638958368304885e-16
+          ]
+        ],
+        "outcome_stdvs": [
+          [
+            1.0206207261596574
+          ]
+        ],
+        "target_dimension": 1,
+        "outcome_transform": true,
+        "n_parameters": 9
+      },
+      "registered_at": "2025-09-29T14:15:14.811122",
+      "file_exists": true
+    },
+    "715bf7ce-1f19-4314-9141-0d5bc2a6b909": {
+      "model_id": "715bf7ce-1f19-4314-9141-0d5bc2a6b909",
+      "model_name": "gp_model_715bf7ce-1f19-4314-9141-0d5bc2a6b909",
+      "model_path": "trained_models/10004/715bf7ce-1f19-4314-9141-0d5bc2a6b909/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.016229169059256896,
+        "MAE": 0.08010208718680842,
+        "R2": 0.9837708309407431,
+        "RMSE": 0.1273937559665186
+      },
+      "feature_names": [
+        "layer_thickness",
+        "hatch_distance",
+        "laser_power",
+        "laser_velocity"
+      ],
+      "hyperparameters": {
+        "lengthscales": [
+          [
+            0.5615023545174573,
+            0.40328567186738873,
+            0.7859373854160797,
+            1.0550718619208466
+          ]
+        ],
+        "kernel_type": "RBFKernel",
+        "noise_variance": 0.02677974829958434,
+        "mean_constant": 0.16525621479104494,
+        "mean_type": "ConstantMean",
+        "outcome_means": [
+          [
+            -8.425044277140663e-16
+          ]
+        ],
+        "outcome_stdvs": [
+          [
+            1.0001850309942737
+          ]
+        ],
+        "target_dimension": 1,
+        "outcome_transform": true,
+        "n_parameters": 9
+      },
+      "registered_at": "2025-09-29T14:50:51.255694",
+      "file_exists": true
     }
   },
   "created_at": "2025-09-28T18:57:13.159363",
-  "last_updated": "2025-09-28T19:22:56.065398"
+  "last_updated": "2025-09-29T14:50:51.255712"
 }
