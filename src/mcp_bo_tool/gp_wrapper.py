@@ -1055,22 +1055,37 @@ class GPWrapper:
             # 使用真实的训练数据
             # 处理train_inputs：检查保存的格式
             train_inputs_raw = training_data['train_inputs']
+
+            # 对于ModelListGP，train_inputs是一个列表，每个子模型有一个条目
+            # 但是所有子模型共享相同的输入数据
+            # 格式：[[(tensor,)], [(tensor,)], ...] 对于多个子模型
+            # 或者：[[(tensor,)]] 对于单个模型
+
             if isinstance(train_inputs_raw, list) and len(train_inputs_raw) > 0:
-                if isinstance(train_inputs_raw[0], list):
-                    # 格式：[[(tensor, tensor, ...), (tensor, tensor, ...)]]
-                    # 或者：[[tensor, tensor, tensor, ...]]（每个tensor是一个样本）
-                    first_elem = train_inputs_raw[0]
-                    if isinstance(first_elem[0], tuple):
-                        # BoTorch格式：[(tensor,), (tensor,), ...] -> 取第一个元素并堆叠
-                        train_X = torch.stack([elem[0] for elem in first_elem]).to(**self.tkwargs)
+                # 取第一个子模型的输入（所有子模型共享相同的输入）
+                first_model_inputs = train_inputs_raw[0]
+
+                if isinstance(first_model_inputs, list) and len(first_model_inputs) > 0:
+                    # first_model_inputs 是 [tensor, tensor, ...] 格式
+                    # 这些tensor应该已经是正确形状的输入特征
+                    if len(first_model_inputs) == 1:
+                        # 单个tensor，直接使用
+                        train_X = first_model_inputs[0].to(**self.tkwargs)
                     else:
-                        # 简单列表格式：[tensor, tensor, ...] -> 直接堆叠
-                        train_X = torch.stack(first_elem).to(**self.tkwargs)
+                        # 多个tensor，需要合并（这种情况不太常见）
+                        train_X = first_model_inputs[0].to(**self.tkwargs)
+                        logger.warning(f"Multiple input tensors found, using only the first one")
+                elif torch.is_tensor(first_model_inputs):
+                    # 直接是tensor
+                    train_X = first_model_inputs.to(**self.tkwargs)
                 else:
-                    # 格式：[tensor] -> 直接使用
-                    train_X = train_inputs_raw[0].to(**self.tkwargs)
+                    raise ValueError(f"Unexpected train_inputs format: {type(first_model_inputs)}")
             else:
-                raise ValueError("Invalid train_inputs format")
+                raise ValueError("Invalid train_inputs format: empty or not a list")
+
+            # 确保 train_X 是 2D tensor [N, D]
+            if train_X.ndim != 2:
+                raise ValueError(f"train_X should be 2D, got shape {train_X.shape}")
 
             # 处理train_targets：确保是2D格式
             train_targets_raw = training_data['train_targets']
@@ -1083,7 +1098,13 @@ class GPWrapper:
                 if train_y.ndim == 1:
                     train_y = train_y.unsqueeze(-1)  # 转换为 [N, 1] 格式
 
-            logger.info("Using saved training data for model reconstruction")
+            # 验证维度匹配
+            logger.info(f"Using saved training data for model reconstruction: X shape={train_X.shape}, Y shape={train_y.shape}")
+            logger.info(f"Target dimension from architecture: {self.target_dimension}, Y columns: {train_y.shape[1] if train_y.ndim > 1 else 1}")
+
+            # 确保 X 和 Y 的样本数量一致
+            if train_X.shape[0] != train_y.shape[0]:
+                raise ValueError(f"X and Y must have same number of samples (got X: {train_X.shape[0]}, Y: {train_y.shape[0]})")
         else:
             # 回退到虚拟数据（不推荐，但为了兼容性）
             input_dim = architecture.get('input_dim', len(self.feature_names) if self.feature_names else 1)

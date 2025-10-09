@@ -193,8 +193,212 @@
       },
       "registered_at": "2025-09-29T14:50:51.255694",
       "file_exists": true
+    },
+    "03e75577-87c3-45fd-8504-69931a4c6dc1": {
+      "model_id": "03e75577-87c3-45fd-8504-69931a4c6dc1",
+      "model_name": "gp_model_03e75577-87c3-45fd-8504-69931a4c6dc1",
+      "model_path": "trained_models/10004/03e75577-87c3-45fd-8504-69931a4c6dc1/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.02139659720838983,
+        "MAE": 0.09157091818189259,
+        "R2": 0.9786034027916102,
+        "RMSE": 0.14627575741861612
+      },
+      "feature_names": [
+        "Li",
+        "Mn(II)",
+        "Mn(III)",
+        "Mn(IV)",
+        "Ti",
+        "Nb",
+        "O",
+        "F"
+      ],
+      "hyperparameters": {
+        "n_models": 2,
+        "models": [
+          {
+            "lengthscales": [
+              [
+                2.838010444410421,
+                1.8414698208023024,
+                0.215115061952432,
+                0.4354691359468064,
+                0.4598277149573506,
+                2.589286944670692,
+                3.8338945081311975,
+                3.833894508131184
+              ]
+            ],
+            "kernel_type": "RBFKernel",
+            "noise_variance": 0.0726561113438839,
+            "mean_constant": -0.10946327235271326,
+            "mean_type": "ConstantMean",
+            "outcome_means": [
+              [
+                6.00120553851436e-17
+              ]
+            ],
+            "outcome_stdvs": [
+              [
+                1.0137937550497034
+              ]
+            ],
+            "model_index": 0
+          },
+          {
+            "lengthscales": [
+              [
+                0.9294245952794494,
+                0.5924476748739647,
+                0.5940983771254675,
+                2.9204842871783354,
+                2.905410791416302,
+                1.5412308559813814,
+                2.511862206594945,
+                2.5118622065949663
+              ]
+            ],
+            "kernel_type": "RBFKernel",
+            "noise_variance": 0.035992643320667414,
+            "mean_constant": -0.33914528561113877,
+            "mean_type": "ConstantMean",
+            "outcome_means": [
+              [
+                1.1402290523177283e-16
+              ]
+            ],
+            "outcome_stdvs": [
+              [
+                1.0137937550497031
+              ]
+            ],
+            "model_index": 1
+          }
+        ],
+        "lengthscales_summary": {
+          "mean": 1.9096118208779498,
+          "std": 1.2036766990735803,
+          "min": 0.215115061952432,
+          "max": 3.8338945081311975
+        },
+        "noise_variances_summary": {
+          "mean": 0.05432437733227566,
+          "std": 0.018331734011608244,
+          "min": 0.035992643320667414,
+          "max": 0.0726561113438839
+        },
+        "target_dimension": 2,
+        "outcome_transform": true,
+        "n_parameters": 7
+      },
+      "registered_at": "2025-10-09T19:43:48.759300",
+      "file_exists": true
+    },
+    "06dd5dad-d4b2-4926-8ae2-cc17c116778c": {
+      "model_id": "06dd5dad-d4b2-4926-8ae2-cc17c116778c",
+      "model_name": "gp_model_06dd5dad-d4b2-4926-8ae2-cc17c116778c",
+      "model_path": "trained_models/10004/06dd5dad-d4b2-4926-8ae2-cc17c116778c/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.02139659720838983,
+        "MAE": 0.09157091818189259,
+        "R2": 0.9786034027916102,
+        "RMSE": 0.14627575741861612
+      },
+      "feature_names": [
+        "Li",
+        "Mn(II)",
+        "Mn(III)",
+        "Mn(IV)",
+        "Ti",
+        "Nb",
+        "O",
+        "F"
+      ],
+      "hyperparameters": {
+        "n_models": 2,
+        "models": [
+          {
+            "lengthscales": [
+              [
+                2.838010444410421,
+                1.8414698208023024,
+                0.215115061952432,
+                0.4354691359468064,
+                0.4598277149573506,
+                2.589286944670692,
+                3.8338945081311975,
+                3.833894508131184
+              ]
+            ],
+            "kernel_type": "RBFKernel",
+            "noise_variance": 0.0726561113438839,
+            "mean_constant": -0.10946327235271326,
+            "mean_type": "ConstantMean",
+            "outcome_means": [
+              [
+                6.00120553851436e-17
+              ]
+            ],
+            "outcome_stdvs": [
+              [
+                1.0137937550497034
+              ]
+            ],
+            "model_index": 0
+          },
+          {
+            "lengthscales": [
+              [
+                0.9294245952794494,
+                0.5924476748739647,
+                0.5940983771254675,
+                2.9204842871783354,
+                2.905410791416302,
+                1.5412308559813814,
+                2.511862206594945,
+                2.5118622065949663
+              ]
+            ],
+            "kernel_type": "RBFKernel",
+            "noise_variance": 0.035992643320667414,
+            "mean_constant": -0.33914528561113877,
+            "mean_type": "ConstantMean",
+            "outcome_means": [
+              [
+                1.1402290523177283e-16
+              ]
+            ],
+            "outcome_stdvs": [
+              [
+                1.0137937550497031
+              ]
+            ],
+            "model_index": 1
+          }
+        ],
+        "lengthscales_summary": {
+          "mean": 1.9096118208779498,
+          "std": 1.2036766990735803,
+          "min": 0.215115061952432,
+          "max": 3.8338945081311975
+        },
+        "noise_variances_summary": {
+          "mean": 0.05432437733227566,
+          "std": 0.018331734011608244,
+          "min": 0.035992643320667414,
+          "max": 0.0726561113438839
+        },
+        "target_dimension": 2,
+        "outcome_transform": true,
+        "n_parameters": 7
+      },
+      "registered_at": "2025-10-09T21:03:33.227161",
+      "file_exists": true
     }
   },
   "created_at": "2025-09-28T18:57:13.159363",
-  "last_updated": "2025-09-29T14:50:51.255712"
+  "last_updated": "2025-10-09T21:03:33.227190"
 }
