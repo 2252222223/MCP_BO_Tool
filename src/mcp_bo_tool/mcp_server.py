@@ -414,16 +414,12 @@ async def active_learning_evaluation(
     model_id: str,
     acquisition_function: str,
     candidate_space: Union[List[List[float]], str],
-    feature_names: Optional[List[str]] = None,
     optimization_direction: str = "max",
     beta: float = 0.1,
-    reference_point: Optional[List[float]] = None,
     top_k: Optional[int] = 10,
     random_selection_ratio: Optional[float] = 0.3,
     random_selection_count: Optional[int] = None,
     enable_random_selection: Optional[bool] = None,
-    save_results: bool = True,
-    output_dir: Optional[str] = None,
     knowledge_enhanced_reasoning: bool = False,
     background_description: Optional[str] = None,
     ctx: Context = None,
@@ -434,18 +430,14 @@ async def active_learning_evaluation(
     
     Args:
         model_id: Unique identifier of the trained model  
-        acquisition_function: Name of the acquisition function ("EI", "UCB", "PI", "qEHVI", "qNEHVI", "qLogNEHVI")  
+        acquisition_function: Name of the acquisition function ("EI", "UCB", "PI", "qEHVI", "qNEHVI", "qLogNEHVI"), Note: single-objective optimization only supports "EI", "UCB", "PI", multi-objective optimization only supports "qEHVI", "qNEHVI", "qLogNEHVI".
         candidate_space: Candidate space data, can be a 2D list or a CSV file path  
-        feature_names: List of feature names (if candidate_space is a list and has no column names)  
         optimization_direction: Optimization direction ("max" or "min"). For multi-objective optimization, only "max" is supported.
         beta: Exploration parameter for the UCB acquisition function  
-        reference_point: Reference point for multi-objective optimization  
         top_k: Return the top-k best candidate points, None means return all
         random_selection_ratio: Ratio of top candidates to consider for random selection (default: 0.3 = top 30%)
         random_selection_count: Number of candidates to randomly select from top ratio (default: same as top_k)
         enable_random_selection: Whether to enable random selection (default: auto-enable when candidates > 100)
-        save_results: Whether to save the results  
-        output_dir: Custom output directory
         knowledge_enhanced_reasoning: Whether to enable knowledge-enhanced reasoning using LLM (default: False)，if there is no background description, it is not necessary to enable.
         background_description: Background description for the domain/problem context (required when knowledge_enhanced_reasoning=True)
         
@@ -469,16 +461,12 @@ async def active_learning_evaluation(
                 model_id=model_id,
                 acquisition_function=acquisition_function,
                 candidate_space=candidate_space,
-                feature_names=feature_names,
                 optimization_direction=optimization_direction,
                 beta=beta,
-                reference_point=reference_point,
                 top_k=top_k,
                 random_selection_ratio=random_selection_ratio,
                 random_selection_count=random_selection_count,
                 enable_random_selection=enable_random_selection,
-                save_results=save_results,
-                output_dir=output_dir,
                 knowledge_enhanced_reasoning=knowledge_enhanced_reasoning,
                 background_description=background_description
             )
