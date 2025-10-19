@@ -138,6 +138,9 @@ class ActiveLearningEngine:
             A dictionary containing predicted values, uncertainties, and ranking results
         """
         try:
+            print("--------------------------------")
+            print(f"Active learning evaluation - model: {model_id}, acquisition function: {acquisition_function}")
+            print("--------------------------------")
             start_time = datetime.now()
             evaluation_id = str(uuid.uuid4())
             
@@ -321,10 +324,19 @@ class ActiveLearningEngine:
         """加载模型和元数据"""
         try:
             # 加载模型
+            print("--------------------------------")
+            print("开始加载模型")
+            print("--------------------------------")
             model = self.model_manager.load_model(model_id)
+            print("--------------------------------")
+            print("模型加载完成")
+            print("--------------------------------")
             if not isinstance(model, GPWrapper):
                 raise ValueError(f"模型 {model_id} 不是高斯过程模型，无法用于主动学习")
             
+            print("--------------------------------")
+            print("开始获取模型信息")
+            print("--------------------------------")
             # 获取模型信息
             model_info = self.model_manager.get_model_info(model_id)
             

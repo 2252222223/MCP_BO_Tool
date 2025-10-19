@@ -265,16 +265,28 @@ class ModelManager:
             
             model_info = self.metadata["models"][model_id]
             model_path = model_info["model_path"]
-            
+            print("*"*100)
+            print("model_path",model_path)
+            print("*"*100)
+            print("开始判断模型文件是否存在")
+            print("*"*100)
             if not Path(model_path).exists():
+                print("*"*100)
+                print("模型文件不存在")
+                print("*"*100)
                 raise FileNotFoundError(f"Model file not found: {model_path}")
             
             # Determine model format from file extension or model_info
             model_format = self._determine_model_format(model_path, model_info)
-            
+
+            print("*"*100)
+            print("开始加载模型")
+            print("*"*100)
             # Load model using appropriate method
             model = self._load_model_by_format(model_path, model_format)
-            
+            print("*"*100)
+            print("模型加载完成")
+            print("*"*100)
             logger.info(f"Loaded model: {model_id} (format: {model_format})")
             return model
             

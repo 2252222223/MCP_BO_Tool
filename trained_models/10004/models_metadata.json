@@ -397,8 +397,249 @@
       },
       "registered_at": "2025-10-09T21:03:33.227161",
       "file_exists": true
+    },
+    "9fe71fe3-2211-49eb-ae90-8ccfd94197fb": {
+      "model_id": "9fe71fe3-2211-49eb-ae90-8ccfd94197fb",
+      "model_name": "gp_model_9fe71fe3-2211-49eb-ae90-8ccfd94197fb",
+      "model_path": "trained_models/10004/9fe71fe3-2211-49eb-ae90-8ccfd94197fb/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.0008333395866753392,
+        "MAE": 0.024379252573405633,
+        "R2": 0.9991666604133247,
+        "RMSE": 0.02886762177033881
+      },
+      "feature_names": [
+        "Na content",
+        "M1 content",
+        "M2 content",
+        "Si content",
+        "sgNumber"
+      ],
+      "hyperparameters": {
+        "lengthscales": [
+          [
+            1.4253398061526714,
+            0.9575541596700653,
+            0.957554159670444,
+            1.425339806152648,
+            3.78694813732738
+          ]
+        ],
+        "kernel_type": "RBFKernel",
+        "noise_variance": 0.005266284964882844,
+        "mean_constant": -0.7568773832839638,
+        "mean_type": "ConstantMean",
+        "outcome_means": [
+          [
+            -1.9737298215558337e-16
+          ]
+        ],
+        "outcome_stdvs": [
+          [
+            1.0289915108550531
+          ]
+        ],
+        "target_dimension": 1,
+        "outcome_transform": true,
+        "n_parameters": 9
+      },
+      "registered_at": "2025-10-19T18:31:23.718362",
+      "file_exists": true
+    },
+    "d7a44a1f-abdc-4d1a-93f2-040ebde9e2a2": {
+      "model_id": "d7a44a1f-abdc-4d1a-93f2-040ebde9e2a2",
+      "model_name": "gp_model_d7a44a1f-abdc-4d1a-93f2-040ebde9e2a2",
+      "model_path": "trained_models/10004/d7a44a1f-abdc-4d1a-93f2-040ebde9e2a2/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.2488834643888364,
+        "MAE": 0.31959456561862765,
+        "R2": 0.7511165356111636,
+        "RMSE": 0.49888221494540813
+      },
+      "feature_names": [
+        "Na content",
+        "M1 content",
+        "M2 content",
+        "Si content"
+      ],
+      "hyperparameters": {
+        "n_models": 2,
+        "models": [
+          {
+            "lengthscales": [
+              [
+                1.2057190490641656,
+                1.426699776666572,
+                0.4060956505777869,
+                1.9189860950574862
+              ]
+            ],
+            "kernel_type": "RBFKernel",
+            "noise_variance": 0.4492864843928323,
+            "mean_constant": 0.2944690972694649,
+            "mean_type": "ConstantMean",
+            "outcome_means": [
+              [
+                -3.552713678800501e-17
+              ]
+            ],
+            "outcome_stdvs": [
+              [
+                1.0206207261596576
+              ]
+            ],
+            "model_index": 0
+          },
+          {
+            "lengthscales": [
+              [
+                0.7903385184244728,
+                0.7103096131478889,
+                0.437366491733564,
+                0.06265445091423069
+              ]
+            ],
+            "kernel_type": "RBFKernel",
+            "noise_variance": 0.044181784176326684,
+            "mean_constant": -0.313807093269681,
+            "mean_type": "ConstantMean",
+            "outcome_means": [
+              [
+                3.4638958368304885e-16
+              ]
+            ],
+            "outcome_stdvs": [
+              [
+                1.0206207261596574
+              ]
+            ],
+            "model_index": 1
+          }
+        ],
+        "lengthscales_summary": {
+          "mean": 0.8697712056982708,
+          "std": 0.5710764107051055,
+          "min": 0.06265445091423069,
+          "max": 1.9189860950574862
+        },
+        "noise_variances_summary": {
+          "mean": 0.2467341342845795,
+          "std": 0.20255235010825282,
+          "min": 0.044181784176326684,
+          "max": 0.4492864843928323
+        },
+        "target_dimension": 2,
+        "outcome_transform": true,
+        "n_parameters": 7
+      },
+      "registered_at": "2025-10-19T19:59:53.876754",
+      "file_exists": true
+    },
+    "2357bf9f-cfe3-44ea-81d5-d9cf30a14f1c": {
+      "model_id": "2357bf9f-cfe3-44ea-81d5-d9cf30a14f1c",
+      "model_name": "gp_model_2357bf9f-cfe3-44ea-81d5-d9cf30a14f1c",
+      "model_path": "trained_models/10004/2357bf9f-cfe3-44ea-81d5-d9cf30a14f1c/gp_model.pt",
+      "task_type": "regression",
+      "performance_metrics": {
+        "MSE": 0.02139659720838983,
+        "MAE": 0.09157091818189259,
+        "R2": 0.9786034027916102,
+        "RMSE": 0.14627575741861612
+      },
+      "feature_names": [
+        "Li",
+        "Mn(II)",
+        "Mn(III)",
+        "Mn(IV)",
+        "Ti",
+        "Nb",
+        "O",
+        "F"
+      ],
+      "hyperparameters": {
+        "n_models": 2,
+        "models": [
+          {
+            "lengthscales": [
+              [
+                2.838010444410421,
+                1.8414698208023024,
+                0.215115061952432,
+                0.4354691359468064,
+                0.4598277149573506,
+                2.589286944670692,
+                3.8338945081311975,
+                3.833894508131184
+              ]
+            ],
+            "kernel_type": "RBFKernel",
+            "noise_variance": 0.0726561113438839,
+            "mean_constant": -0.10946327235271326,
+            "mean_type": "ConstantMean",
+            "outcome_means": [
+              [
+                6.00120553851436e-17
+              ]
+            ],
+            "outcome_stdvs": [
+              [
+                1.0137937550497034
+              ]
+            ],
+            "model_index": 0
+          },
+          {
+            "lengthscales": [
+              [
+                0.9294245952794494,
+                0.5924476748739647,
+                0.5940983771254675,
+                2.9204842871783354,
+                2.905410791416302,
+                1.5412308559813814,
+                2.511862206594945,
+                2.5118622065949663
+              ]
+            ],
+            "kernel_type": "RBFKernel",
+            "noise_variance": 0.035992643320667414,
+            "mean_constant": -0.33914528561113877,
+            "mean_type": "ConstantMean",
+            "outcome_means": [
+              [
+                1.1402290523177283e-16
+              ]
+            ],
+            "outcome_stdvs": [
+              [
+                1.0137937550497031
+              ]
+            ],
+            "model_index": 1
+          }
+        ],
+        "lengthscales_summary": {
+          "mean": 1.9096118208779498,
+          "std": 1.2036766990735803,
+          "min": 0.215115061952432,
+          "max": 3.8338945081311975
+        },
+        "noise_variances_summary": {
+          "mean": 0.05432437733227566,
+          "std": 0.018331734011608244,
+          "min": 0.035992643320667414,
+          "max": 0.0726561113438839
+        },
+        "target_dimension": 2,
+        "outcome_transform": true,
+        "n_parameters": 7
+      },
+      "registered_at": "2025-10-19T20:02:06.276114",
+      "file_exists": true
     }
   },
   "created_at": "2025-09-28T18:57:13.159363",
-  "last_updated": "2025-10-09T21:03:33.227190"
+  "last_updated": "2025-10-19T20:02:06.276157"
 }

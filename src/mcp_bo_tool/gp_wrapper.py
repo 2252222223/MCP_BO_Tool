@@ -734,23 +734,34 @@ class GPWrapper:
         
         # 保存训练数据
         if hasattr(self.model, 'train_inputs') and self.model.train_inputs:
-            # self.model.train_inputs 是一个列表，每个元素是元组 (tensor,)
-            # 需要进一步解包：对于每个元组，取出其中的tensor
-            save_data['training_data']['train_inputs'] = [
-                [tensor.detach().cpu() for tensor in inp] for inp in self.model.train_inputs
-            ]
-        
-        if hasattr(self.model, 'train_targets') and self.model.train_targets is not None:
+            # self.model.train_inputs 是一个元组: (tensor[N, D],) 对于单输出模型
+            # 或者对于多输出ModelListGP，每个子模型都有相同的结构
+            # 我们需要保存这个元组，其中包含训练输入tensor
 
-            # 处理train_targets，可能是列表或单个tensor
-            if isinstance(self.model.train_targets, list):
-                # 如果是列表，需要处理每个元素
-                save_data['training_data']['train_targets'] = [
-                    target.detach().cpu() if hasattr(target, 'detach') else target 
-                    for target in self.model.train_targets
+            if hasattr(self.model, 'models') and self.model.models:
+                # 多输出模型 (ModelListGP): 每个子模型有自己的train_inputs
+                # 但它们都共享相同的输入数据，所以只保存第一个
+                save_data['training_data']['train_inputs'] = [
+                    tuple(tensor.detach().cpu() for tensor in self.model.models[0].train_inputs)
                 ]
             else:
-                # 如果是单个tensor
+                # 单输出模型: 直接保存train_inputs元组
+                save_data['training_data']['train_inputs'] = [
+                    tuple(tensor.detach().cpu() for tensor in self.model.train_inputs)
+                ]
+        
+        if hasattr(self.model, 'train_targets') and self.model.train_targets is not None:
+            # 处理train_targets
+            # 对于单输出模型：train_targets 是一个1D tensor
+            # 对于多输出ModelListGP：每个子模型有自己的train_targets
+
+            if hasattr(self.model, 'models') and self.model.models:
+                # 多输出模型: 收集每个子模型的train_targets
+                save_data['training_data']['train_targets'] = [
+                    sub_model.train_targets.detach().cpu() for sub_model in self.model.models
+                ]
+            else:
+                # 单输出模型
                 save_data['training_data']['train_targets'] = self.model.train_targets.detach().cpu()
         
         # 对于多输出模型，保存每个子模型的likelihood状态
@@ -1056,30 +1067,37 @@ class GPWrapper:
             # 处理train_inputs：检查保存的格式
             train_inputs_raw = training_data['train_inputs']
 
-            # 对于ModelListGP，train_inputs是一个列表，每个子模型有一个条目
-            # 但是所有子模型共享相同的输入数据
-            # 格式：[[(tensor,)], [(tensor,)], ...] 对于多个子模型
-            # 或者：[[(tensor,)]] 对于单个模型
+            # train_inputs的格式取决于模型类型和保存方式：
+            # 新格式（v2.1正确）：
+            #   单输出: [(tensor[N,D],)] - 列表包含一个元组，元组包含一个2D tensor
+            #   多输出: [(tensor[N,D],), (tensor[N,D],), ...] - 列表包含多个元组，每个元组包含一个2D tensor
+            # 旧格式（有bug）：
+            #   单输出: [[tensor[D], tensor[D], ...]] - 列表包含一个列表，列表包含N个1D tensor
 
             if isinstance(train_inputs_raw, list) and len(train_inputs_raw) > 0:
-                # 取第一个子模型的输入（所有子模型共享相同的输入）
-                first_model_inputs = train_inputs_raw[0]
+                # 取第一个元素（所有子模型共享相同的输入）
+                first_element = train_inputs_raw[0]
 
-                if isinstance(first_model_inputs, list) and len(first_model_inputs) > 0:
-                    # first_model_inputs 是 [tensor, tensor, ...] 格式
-                    # 这些tensor应该已经是正确形状的输入特征
-                    if len(first_model_inputs) == 1:
-                        # 单个tensor，直接使用
-                        train_X = first_model_inputs[0].to(**self.tkwargs)
+                # 检查是新格式（元组）还是旧格式（列表）
+                if isinstance(first_element, tuple) and len(first_element) > 0:
+                    # 新格式：元组包含tensor
+                    train_X = first_element[0].to(**self.tkwargs)
+                    if len(first_element) > 1:
+                        logger.warning(f"Multiple input tensors in tuple, using only the first one")
+                elif isinstance(first_element, list) and len(first_element) > 0:
+                    # 旧格式（有bug）：列表包含多个1D tensor，需要堆叠
+                    # 检查第一个元素是否是1D tensor
+                    if torch.is_tensor(first_element[0]) and first_element[0].ndim == 1:
+                        logger.warning("Detected old buggy format with 1D tensors, stacking them into 2D")
+                        train_X = torch.stack(first_element).to(**self.tkwargs)
                     else:
-                        # 多个tensor，需要合并（这种情况不太常见）
-                        train_X = first_model_inputs[0].to(**self.tkwargs)
-                        logger.warning(f"Multiple input tensors found, using only the first one")
-                elif torch.is_tensor(first_model_inputs):
+                        # 如果是2D tensor，直接使用第一个
+                        train_X = first_element[0].to(**self.tkwargs)
+                elif torch.is_tensor(first_element):
                     # 直接是tensor
-                    train_X = first_model_inputs.to(**self.tkwargs)
+                    train_X = first_element.to(**self.tkwargs)
                 else:
-                    raise ValueError(f"Unexpected train_inputs format: {type(first_model_inputs)}")
+                    raise ValueError(f"Unexpected train_inputs format: {type(first_element)}")
             else:
                 raise ValueError("Invalid train_inputs format: empty or not a list")
 
