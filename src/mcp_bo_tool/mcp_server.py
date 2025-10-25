@@ -195,10 +195,10 @@ async def predict_from_file_gp(
     ctx: Context = None,
 ) -> Dict[str, Any]:
     """
-    Make batch predictions from a data file.
+    Make batch predictions from a data file using Gaussian Process regression model.
     
     Args:
-        model_id: Unique identifier for the trained model
+        model_id: Unique identifier for the trained Gaussian Process regression model
         data_source: Path to prediction data file (CSV, Excel, etc.)
         output_path: Path to save prediction results (if None, uses default)
         include_confidence: Whether to include confidence scores
@@ -250,14 +250,14 @@ async def predict_from_values_gp(
     ctx: Context = None,
 ) -> Dict[str, Any]:
     """
-    Make real-time predictions from feature values with CSV export and reporting.
+    Make real-time predictions from feature values using trained Gaussian Process regression model.
     
     Supports both single and batch predictions:
     - Single: [1, 2, 3] or {'feature1': 1, 'feature2': 2}
     - Batch: [[1, 2, 3], [4, 5, 6]] or [{'feature1': 1}, {'feature1': 4}]
     
     Args:
-        model_id: Unique identifier for the trained model
+        model_id: Unique identifier for the trained Gaussian Process regression model
         feature_values: Feature values in various formats (single or batch)
         feature_names: Names of features (required if feature_values is a list of lists),if not provided, the feature names will be inferred from the model metadata.
         include_confidence: Whether to include confidence scores
@@ -305,13 +305,13 @@ async def predict_from_values_gp(
 @mcp.tool()
 async def list_gp_models(ctx: Context = None) -> List[Dict[str, Any]]:
     """
-    List all available trained models.
+    List all available trained Gaussian Process regression models.
     
     Returns:
-        List of model information including IDs, names, and metadata
+        List of Gaussian Process regression model information including IDs, names, and metadata
     """
     try:
-        logger.info("Listing all available models")
+        logger.info("Listing all available Gaussian Process regression models")
 
         # Get user-specific directory
         user_id = get_user_id(ctx)
@@ -337,10 +337,10 @@ async def list_gp_models(ctx: Context = None) -> List[Dict[str, Any]]:
 @mcp.tool()
 async def get_gp_model_info(model_id: str, ctx: Context = None) -> Dict[str, Any]:
     """
-    Get detailed information about a specific model.
+    Get detailed information about a specific Gaussian Process regression model.
     
     Args:
-        model_id: Unique identifier for the model
+        model_id: Unique identifier for the Gaussian Process regression model
         
     Returns:
         Detailed model information including performance metrics and metadata
@@ -372,10 +372,10 @@ async def get_gp_model_info(model_id: str, ctx: Context = None) -> Dict[str, Any
 @mcp.tool()
 async def delete_gp_model(model_id: str, ctx: Context = None) -> Dict[str, Any]:
     """
-    Delete a trained model.
+    Delete a trained Gaussian Process regression model.
     
     Args:
-        model_id: Unique identifier for the model to delete
+        model_id: Unique identifier for the Gaussian Process regression model to delete
         
     Returns:
         Deletion status and information
@@ -429,7 +429,7 @@ async def active_learning_evaluation(
     On top of this, the “knowledge_enhanced_reasoning“ component further refines the selection by invoking a Large Language Model (LLM). The LLM applies its semantic understanding and domain knowledge to re-rank or filter the GP-recommended candidates, improving the reasonableness and intelligence of the final decision.
     
     Args:
-        model_id: Unique identifier of the trained model  
+        model_id: Unique identifier of the trained Gaussian Process regression model  
         acquisition_function: Name of the acquisition function ("EI", "UCB", "PI", "qEHVI", "qNEHVI", "qLogNEHVI"), Note: single-objective optimization only supports "EI", "UCB", "PI", multi-objective optimization only supports "qEHVI", "qNEHVI", "qLogNEHVI".
         candidate_space: Candidate space data, can be a 2D list or a CSV file path  
         optimization_direction: Optimization direction ("max" or "min"). For multi-objective optimization, only "max" is supported.
