@@ -1,5 +1,47 @@
 # MCP Bayesian Optimization Tool
 
+## 快速启动
+
+本项目使用 uv 管理 Python 环境和依赖。当前本地 Python 版本为 `3.12`，项目声明支持 `>=3.10`。
+
+### 安装依赖
+
+```bash
+uv sync
+```
+
+安装当前项目到 uv 环境，便于使用 `python -m mcp_bo_tool.mcp_server` 启动：
+
+```bash
+uv pip install -e .
+```
+
+### 启动 MCP Server
+
+默认使用 `stdio` transport：
+
+```bash
+uv run python -m mcp_bo_tool.mcp_server
+```
+
+也可以显式指定 transport：
+
+```bash
+uv run python -m mcp_bo_tool.mcp_server stdio
+uv run python -m mcp_bo_tool.mcp_server sse
+uv run python -m mcp_bo_tool.mcp_server streamable-http
+```
+
+如果未执行可编辑安装，也可以临时使用 `PYTHONPATH=src` 启动。
+
+仓库根目录的 `main.py` 当前为占位入口：
+
+```bash
+uv run python main.py
+```
+
+完整环境说明和当前缺失依赖说明见 [REQUIREMENTS.md](REQUIREMENTS.md)。
+
 ## 最近更新
 
 ### 高斯过程预测引擎适配 (Latest)
